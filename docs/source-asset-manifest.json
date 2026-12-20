@@ -1,0 +1,178 @@
+[
+  {
+    "path": "assets/branding/provisional-droplet.svg",
+    "bytes": 546,
+    "sha256": "882a2a0696381a96d03c5bb736926627ec04dc75e50ec24bebf728279115d433",
+    "type": "svg"
+  },
+  {
+    "path": "assets/hero/hero-background.webp",
+    "bytes": 54436,
+    "sha256": "f2e1e66d9e5764ae32fd26af242c41f4630882b0ef6d5c58b9e6a3c2c9dac679",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB"
+  },
+  {
+    "path": "assets/hero/hero-bottle.png",
+    "bytes": 1361967,
+    "sha256": "ee69531f6af6998585335e0d2c68e1431c2e7ade5556a6356c9fbc78557e7c02",
+    "width": 1024,
+    "height": 1536,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 990526,
+    "alpha_partial_pixels": 582338,
+    "alpha_opaque_pixels": 0
+  },
+  {
+    "path": "assets/hero/hero-bottle.webp",
+    "bytes": 46552,
+    "sha256": "83cbc46c2f3c07c6b1b524eb47db691ccfd67690f03172e57d8cc7cbb2501bbb",
+    "width": 800,
+    "height": 1200,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 605049,
+    "alpha_partial_pixels": 354931,
+    "alpha_opaque_pixels": 20
+  },
+  {
+    "path": "assets/hero/hero-droplets.png",
+    "bytes": 1071104,
+    "sha256": "6c355386a3163d3fe2d1dd5ad66c053740b34bc37ff8a701e96ebc53db5ce189",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 607295,
+    "alpha_partial_pixels": 966052,
+    "alpha_opaque_pixels": 5
+  },
+  {
+    "path": "assets/hero/hero-droplets.webp",
+    "bytes": 257432,
+    "sha256": "0576784c10fa6d8b4a5415d56dc66001ddd9157060c1afd9b5df18a4b5a93bdf",
+    "width": 1200,
+    "height": 675,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 313169,
+    "alpha_partial_pixels": 496776,
+    "alpha_opaque_pixels": 55
+  },
+  {
+    "path": "assets/hero/hero-reflection.png",
+    "bytes": 534872,
+    "sha256": "02faa34877a16cedafa47fda939b3edb6dcb9e183870adbfe6b0ebcf24f0e3ce",
+    "width": 2172,
+    "height": 724,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 959830,
+    "alpha_partial_pixels": 612698,
+    "alpha_opaque_pixels": 0
+  },
+  {
+    "path": "assets/hero/hero-reflection.webp",
+    "bytes": 89574,
+    "sha256": "6bc7a1cd508d30fe837d4366d7fbbe8e737f0fc20ae40eae63da678089175318",
+    "width": 1200,
+    "height": 400,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 292842,
+    "alpha_partial_pixels": 187158,
+    "alpha_opaque_pixels": 0
+  },
+  {
+    "path": "assets/hero/hero-rock.png",
+    "bytes": 1117867,
+    "sha256": "3218183666721cba01678bbbfc610033c3630f50eae0d0236f3275862c95af82",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 1127195,
+    "alpha_partial_pixels": 446035,
+    "alpha_opaque_pixels": 308
+  },
+  {
+    "path": "assets/hero/hero-rock.webp",
+    "bytes": 133218,
+    "sha256": "09bf1c74e535b668e43ec76c4035e4e8d621aa103ff1b0d350fb90fae71adb08",
+    "width": 1200,
+    "height": 600,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 515600,
+    "alpha_partial_pixels": 203792,
+    "alpha_opaque_pixels": 608
+  },
+  {
+    "path": "assets/hero/hero-splash.png",
+    "bytes": 1015205,
+    "sha256": "dbea936a94cf793c7051d3e8a343f35c8c62563295fe77d0058b2df6d29f9f2f",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 1076134,
+    "alpha_partial_pixels": 497399,
+    "alpha_opaque_pixels": 5
+  },
+  {
+    "path": "assets/hero/hero-splash.webp",
+    "bytes": 234776,
+    "sha256": "982ae8a4a04bc213e483fd6545dd4d63619ae7a697793760212e82a4d3c4e91f",
+    "width": 1200,
+    "height": 600,
+    "mode": "RGBA",
+    "alpha_zero_pixels": 492241,
+    "alpha_partial_pixels": 227721,
+    "alpha_opaque_pixels": 38
+  },
+  {
+    "path": "assets/hero/water-surface.webp",
+    "bytes": 86430,
+    "sha256": "b003c71fd1977eaa5d4d1ab77e8d8b49eb3462ac33d15f805b5d32a0f0207fcc",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB"
+  },
+  {
+    "path": "assets/pillars/pillar-learning.webp",
+    "bytes": 113666,
+    "sha256": "85a47eeee08470a3e6ab379a84a3f55bbbc095657cd66cef7bce0bb3ba0a050a",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB"
+  },
+  {
+    "path": "assets/pillars/pillar-startup.webp",
+    "bytes": 192340,
+    "sha256": "458f214dd9a9e99df7f33cb2f055e23453b1586b274c8b63f0d78064c6693378",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB"
+  },
+  {
+    "path": "assets/pillars/pillar-systems.webp",
+    "bytes": 241520,
+    "sha256": "ecda6053bf137a818c42c308cb67cc7a3a9e18ae9ce9b5f1fea93d924ea1d732",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB"
+  },
+  {
+    "path": "assets/pillars/pillar-water.webp",
+    "bytes": 119828,
+    "sha256": "e9889dd68a2469e95507c8b6c7f4c508c1081313d12800efc297eaf54a496a3d",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB"
+  },
+  {
+    "path": "assets/transitions/wave-to-dark.svg",
+    "bytes": 466,
+    "sha256": "9a11b4a215ac597fb7c04834c7e4d13a0b0948979f0ac586ec40308058cddc0c",
+    "type": "svg"
+  },
+  {
+    "path": "assets/transitions/wave-to-light.svg",
+    "bytes": 524,
+    "sha256": "15d4249df593a3c91b377dd3bcf522133d122d939f8f72950b40ef1229bacf85",
+    "type": "svg"
+  }
+]
