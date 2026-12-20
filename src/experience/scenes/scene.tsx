@@ -92,8 +92,8 @@ function Set({ motion, moving, compact, onReady, onFailure }: SceneProps) {
     }
 
     if (model.current) model.current.visible = dive < .78;
-    if (key.current) key.current.intensity = .55 + reveal * 1.55 + close * .38;
-    scene.environmentIntensity = (.62 + reveal * .38) * (1 + close * .15);
+    if (key.current) key.current.intensity = 1.55 + reveal * .55 + close * .22;
+    scene.environmentIntensity = (.90 + reveal * .10) * (1 + close * .08);
     if (!framed.current) {
       framed.current = true;
       // Defer the handoff until the first draw and any synchronous shader diagnostics finish.

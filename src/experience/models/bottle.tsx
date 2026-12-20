@@ -62,7 +62,7 @@ function BottleCap() {
   return <group position-y={3.22}>
     <mesh>
       <latheGeometry args={[capProfile, 64]} />
-      <meshPhysicalMaterial color="#0b172b" roughness={0.31} metalness={0.07} clearcoat={0.47} />
+      <meshPhysicalMaterial color="#101e36" roughness={0.31} metalness={0.07} clearcoat={0.47} />
     </mesh>
     <Instances limit={68} frames={1}>
       <boxGeometry args={[0.007, 0.198, 0.010]} />

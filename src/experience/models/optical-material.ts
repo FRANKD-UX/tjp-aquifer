@@ -22,24 +22,32 @@ export function refractPlate(texture: Texture, aspect: number, portrait: boolean
          vec2 coords = setCoord * aquiferCrop + (1.0 - aquiferCrop) * aquiferPosition;
          vec3 backdrop = texture2D(aquiferPlate, coords).rgb;
          float coverage = smoothstep(0.63, 0.99, captured.a);
-         return mix(vec4(backdrop * ${liquid ? 'vec3(.89,.96,1.0), .79' : '0.96, .25'}), captured, coverage);`,
+         ${liquid ? `
+           // A broad transmitted source behind the bottle complements the dark set plate.
+           // Retain the refracted plate's detail instead of grading the liquid to a flat colour.
+           vec3 throughSet = mix(backdrop * vec3(.91,.98,1.02), vec3(.16,.25,.32), .48);
+           return mix(vec4(throughSet, .87), captured, coverage);` : `
+           return mix(vec4(backdrop * .96, .34), captured, coverage);`}`,
       )).replace('#include <opaque_fragment>', ShaderChunk.opaque_fragment.replace(
         'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
         `vec3 viewDirection = normalize(vViewPosition);
-         float grazing = pow(1.0 - clamp(dot(viewDirection, normal), 0.0, 1.0), 4.1);
+         float facing = clamp(dot(viewDirection, normal), 0.0, 1.0);
          ${liquid ? `
            float band = 1.0 - smoothstep(.007, .024, abs(vWorldPosition.y - 2.584));
            float meniscus = band * smoothstep(.32, .94, normal.y);
-           outgoingLight += vec3(.085, .19, .27) * meniscus;
+           outgoingLight += vec3(.10, .20, .27) * meniscus;
            gl_FragColor = vec4(outgoingLight, diffuseColor.a);` : `
+           float grazing = pow(1.0 - facing, 4.1);
            vec3 reflected = reflect(-viewDirection, normal);
+           // A large frontal softbox stays on the face as the narrow strips move across it.
+           float frontalFill = smoothstep(-.22, .93, reflected.z) * (.82 - .18 * reflected.x);
            float keyStrip = 1.0 - smoothstep(.025, .14, abs(reflected.x - .62));
            keyStrip *= smoothstep(.20, .60, reflected.z) * (1.0 - smoothstep(.58, .92, abs(reflected.y)));
            float fillStrip = 1.0 - smoothstep(.018, .085, abs(reflected.x + .69));
            fillStrip *= smoothstep(.28, .68, reflected.z) * (1.0 - smoothstep(.42, .85, abs(reflected.y)));
-           outgoingLight += vec3(.17, .38, .52) * keyStrip + vec3(.13, .19, .25) * fillStrip;
-           outgoingLight += vec3(.05, .19, .27) * grazing;
-           float opacity = max(diffuseColor.a, .25 + .38 * grazing + .19 * max(keyStrip, fillStrip));
+           outgoingLight += vec3(.20, .39, .50) * keyStrip + vec3(.15, .23, .30) * fillStrip;
+           outgoingLight += vec3(.13, .20, .25) * frontalFill + vec3(.06, .16, .22) * grazing;
+           float opacity = max(diffuseColor.a, .40 + .26 * grazing + .16 * max(keyStrip, fillStrip));
            gl_FragColor = vec4(outgoingLight, opacity);`}`,
       ));
   };
