@@ -23,3 +23,23 @@ ESLint, TypeScript, production build and export check passed. The export check v
 | Desktop photographic / throttled portrait photographic CLS | 0.0015 / 0.0016 |
 
 Chromium also fetched the lazy purification image in the desktop startup window; it accounts for the difference between the opening and total desktop WebP payloads. The 60/30 FPS targets and the GPU attachment budget remain unverified on real hardware.
+
+## M3.1 visual polish verification
+
+Baseline: `668fa03e655d8ce26dd4cb8b8afaeff7fd234844`. ESLint, TypeScript, production build, and static export passed. Playwright passed all 13 existing tests, including photographic fallback, reduced motion, context-loss recovery, and axe at 390 and 1440 px (zero reported violations). The provenance check passed for all 11 original WebPs.
+
+Both builds were recaptured on the same host using the procedure above. The payload numbers count distinct fetched resources; timing is a single cold observation per profile, not a field metric.
+
+| Metric | M3 baseline | M3.1 |
+| --- | ---: | ---: |
+| Initial JavaScript (gzip) | 142.1 KiB | 142.1 KiB |
+| Deferred GSAP / additional 3D JavaScript (gzip) | 43.7 / 267.1 KiB | 43.7 / 268.2 KiB |
+| Opening WebPs, desktop WebGL / portrait fallback | 445.0 / 219.8 KiB | 445.0 / 219.8 KiB |
+| All sampled WebPs, desktop WebGL / portrait fallback | 680.9 / 219.8 KiB | 680.9 / 219.8 KiB |
+| LCP, desktop / throttled portrait fallback | 0.76 / 1.72 s | 0.48 / 1.57 s |
+| CLS, desktop / throttled portrait fallback | 0.0015 / 0.0016 | 0.0015 / 0.0016 |
+| Median WebGL draw submissions per Arrival frame, SwiftShader | 17 | 13 |
+
+The additional 1.1 KiB of deferred code covers the rounded mould, separate optical treatments, and one-time placement of condensation instances. No texture payload, render-target size, or dependency changed. Run `node scripts/compare-render.mjs <baseline-preview-url> <refined-preview-url>` to repeat the alternating software draw comparison. Both builds rendered at an observed 1120×720 drawing buffer. SwiftShader frame timings were too variable and sparsely sampled (2–4 intervals per run in the alternating comparison) to establish a frame-time or FPS change. The draw counts describe CPU submissions, not GPU performance.
+
+The local review bundle contains both sets of desktop and portrait captures, three before/after comparison boards, the raw measurements, and a 24-second scroll recording. The recording and WebGL stills used SwiftShader. The review files are outside `out/` and are served only by the local preview.

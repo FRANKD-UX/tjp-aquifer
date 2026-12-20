@@ -1,9 +1,10 @@
 import { Instances, Instance, useTexture } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
-import { SRGBColorSpace, type Texture } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
+import { InstancedMesh, Object3D, SRGBColorSpace, Vector2, Vector3, type Texture } from 'three';
 import { asset } from '@/lib/assets';
-import { bottleGeometry, oval } from './bottle-geometry';
+import { ease, type Motion } from '../animation/motion';
+import { bottleGeometry, bottleSurface } from './bottle-geometry';
 import { refractPlate } from './optical-material';
 
 function setPlateColorSpace(texture: Texture) {
@@ -11,9 +12,14 @@ function setPlateColorSpace(texture: Texture) {
   texture.needsUpdate = true;
 }
 
-function BottleOptics({ compact }: { compact: boolean }) {
+type BottleProps = { compact: boolean; motion: RefObject<Motion> };
+
+const shellProgram = () => 'aquifer-shell';
+const liquidProgram = () => 'aquifer-liquid';
+
+function BottleOptics({ compact, motion }: BottleProps) {
   const [shell, water] = useMemo(() => {
-    const segments = compact ? 68 : 108;
+    const segments = compact ? 56 : 88;
     return [bottleGeometry('shell', segments), bottleGeometry('water', segments)];
   }, [compact]);
 
@@ -21,73 +27,98 @@ function BottleOptics({ compact }: { compact: boolean }) {
   const plate = useTexture(asset('hero/hero-background-small.webp'), setPlateColorSpace);
   useEffect(() => () => plate.dispose(), [plate]);
   useEffect(() => () => { shell.dispose(); water.dispose(); }, [shell, water]);
-  const optics = useMemo(() => refractPlate(plate, width / Math.max(1, height), width <= 700), [plate, width, height]);
+  const zoom = useRef({ value: 1 });
+  useFrame(() => { zoom.current.value = 1 + .19 * ease(.2, 1, motion.current.story); });
+  const aspect = width / Math.max(1, height);
+  const portrait = width <= 700;
 
   // Resize changes the UV crop; remount only the materials so their uniform values are refreshed.
   const crop = `${width}-${height}`;
 
   return <>
     <mesh geometry={water} renderOrder={1}>
-      <meshPhysicalMaterial key={`water-${crop}`} color="#e6f8ff" transmission={1} roughness={0.053} ior={1.333}
-        thickness={0.69} attenuationColor="#7fc8ea" attenuationDistance={3.6} envMapIntensity={1.1}
-        transparent depthWrite={false} onBeforeCompile={optics} />
+      <meshPhysicalMaterial key={`water-${crop}`} color="#fbfdff" transmission={1} roughness={0.051} ior={1.333}
+        thickness={0.59} attenuationColor="#a3dce9" attenuationDistance={4.1} envMapIntensity={0.73}
+        transparent depthWrite={false} customProgramCacheKey={liquidProgram}
+        onBeforeCompile={(shader) => refractPlate(plate, aspect, portrait, zoom.current, true)(shader)} />
     </mesh>
     <mesh geometry={shell} renderOrder={2}>
-      <meshPhysicalMaterial key={`shell-${crop}`} color="#f5fcff" transmission={1} roughness={0.087} ior={1.47}
-        thickness={0.16} attenuationDistance={6} attenuationColor="#c9eeff"
-        clearcoat={0.7} clearcoatRoughness={0.083} envMapIntensity={1.45}
-        transparent depthWrite={false} onBeforeCompile={optics} />
+      <meshPhysicalMaterial key={`shell-${crop}`} color="#fcfdff" transmission={1} roughness={0.103} ior={1.49}
+        thickness={0.105} attenuationDistance={7} attenuationColor="#d4eff5"
+        clearcoat={0.34} clearcoatRoughness={0.113} envMapIntensity={0.98}
+        transparent customProgramCacheKey={shellProgram}
+        onBeforeCompile={(shader) => refractPlate(plate, aspect, portrait, zoom.current, false)(shader)} />
     </mesh>
   </>;
 }
 
+const capProfile = [
+  [0, -.168], [.235, -.168], [.248, -.158], [.250, -.145], [.248, -.13], [.239, -.123],
+  [.242, -.108], [.252, -.102], [.255, -.088], [.256, .111], [.252, .133], [.242, .146],
+  [.223, .152], [.186, .153], [0, .153],
+].map(([radius, y]) => new Vector2(radius, y));
+
 function BottleCap() {
   return <group position-y={3.22}>
-    <mesh position-y={0.012}>
-      <cylinderGeometry args={[0.269, 0.26, 0.285, 64]} />
-      <meshPhysicalMaterial color="#081226" roughness={0.34} metalness={0.18} clearcoat={0.42} />
+    <mesh>
+      <latheGeometry args={[capProfile, 64]} />
+      <meshPhysicalMaterial color="#0b172b" roughness={0.31} metalness={0.07} clearcoat={0.47} />
     </mesh>
-    <mesh position-y={0.144}>
-      <cylinderGeometry args={[0.253, 0.27, 0.037, 64]} />
-      <meshPhysicalMaterial color="#101e36" roughness={0.29} clearcoat={0.38} />
-    </mesh>
-    <mesh position-y={-0.153}>
-      <cylinderGeometry args={[0.254, 0.249, 0.035, 64]} />
-      <meshStandardMaterial color="#0b1729" roughness={0.35} metalness={0.2} />
-    </mesh>
-    <Instances limit={72} range={72}>
-      <boxGeometry args={[0.009, 0.214, 0.012]} />
-      <meshStandardMaterial color="#15253f" roughness={0.31} metalness={0.24} />
-      {Array.from({ length: 72 }, (_, i) => {
-        const angle = i / 72 * Math.PI * 2;
-        return <Instance key={i} position={[Math.sin(angle) * 0.264, 0.006, Math.cos(angle) * 0.264]} rotation-y={angle} />;
+    <Instances limit={68} frames={1}>
+      <boxGeometry args={[0.007, 0.198, 0.010]} />
+      <meshStandardMaterial color="#132139" roughness={0.38} metalness={0.08} />
+      {Array.from({ length: 68 }, (_, i) => {
+        const angle = i / 68 * Math.PI * 2;
+        return <Instance key={i} position={[Math.sin(angle) * 0.256, 0.009, Math.cos(angle) * 0.256]} rotation-y={angle} />;
       })}
     </Instances>
   </group>;
 }
 
-function Condensation({ compact }: { compact: boolean }) {
-  const count = compact ? 85 : 186;
-  const drops = useMemo(() => Array.from({ length: count }, (_, i) => {
-    const theta = i * 2.39996;
-    const y = 0.24 + ((i * 613 % 487) / 487) * 2.12;
-    const [x, z] = oval(theta, 0.539, 0.419, 5);
-    const size = 0.003 + ((i * 13 % 31) / 31) ** 3 * 0.018;
-    return { x, y, z, size, theta };
-  }), [count]);
-
-  return <Instances limit={186} range={count} renderOrder={3}>
-    <sphereGeometry args={[1, 8, 6]} />
-    <meshPhysicalMaterial color="#b4e8fb" transparent opacity={0.51} depthWrite={false}
-      roughness={0.11} clearcoat={1} envMapIntensity={1.55} />
-    {drops.map(({ x, y, z, size, theta }, i) => <Instance key={i} position={[x, y, z]}
-      rotation-y={Math.PI / 2 - theta} scale={[size, size * 1.28, size * 0.52]} />)}
-  </Instances>;
+function noise(seed: number) {
+  const hash = Math.imul(seed ^ 0x62c107, 0x45d9f3b);
+  return (Math.imul(hash ^ (hash >>> 16), 0x45d9f3b) >>> 0) / 4294967296;
 }
 
-export function Bottle({ compact }: { compact: boolean }) {
-  return <group rotation-y={-0.25}>
-    <BottleOptics compact={compact} />
+function Condensation({ compact }: { compact: boolean }) {
+  const instance = useRef<InstancedMesh>(null);
+  const count = compact ? 104 : 212;
+  useLayoutEffect(() => {
+    const mesh = instance.current;
+    if (!mesh) return;
+    const drop = new Object3D();
+    const normal = new Vector3();
+    const front = new Vector3(0, 0, 1);
+    for (let i = 0; i < count; i++) {
+      const seed = i * 7;
+      const theta = noise(seed) * Math.PI * 2;
+      const density = noise(seed + 1);
+      const height = .19 + 2.58 * (i % 5 === 0 ? density : Math.pow(density, .72));
+      const { x, z, nx, ny, nz } = bottleSurface(theta, height);
+      const radius = .0035 + .021 * Math.pow(noise(seed + 2), 3.7);
+      const stretch = 1.02 + .38 * noise(seed + 3);
+      normal.set(nx, ny, nz).normalize();
+      drop.position.set(x, height, z).addScaledVector(normal, .0025);
+      drop.quaternion.setFromUnitVectors(front, normal);
+      drop.rotateZ((noise(seed + 4) - .5) * .34);
+      drop.scale.set(radius, radius * stretch, radius * .51);
+      drop.updateMatrix();
+      mesh.setMatrixAt(i, drop.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [count]);
+
+  return <instancedMesh ref={instance} args={[undefined, undefined, count]} renderOrder={3}>
+    <sphereGeometry args={[1, 8, 5]} />
+    <meshPhysicalMaterial color="#6b94a3" transparent opacity={0.46} depthWrite={false} roughness={0.13}
+      ior={1.333} specularIntensity={1.2} clearcoat={0.82} clearcoatRoughness={0.095} envMapIntensity={1.55} />
+  </instancedMesh>;
+}
+
+export function Bottle({ compact, motion }: BottleProps) {
+  return <group rotation-y={-0.22}>
+    <BottleOptics compact={compact} motion={motion} />
     <BottleCap />
     <Condensation compact={compact} />
   </group>;

@@ -16,7 +16,9 @@ export function Solutions() {
         {pillars.map((item) => <a key={item.id} href={`#${item.id}`}>{item.title} <Arrow down /></a>)}
       </nav>
       {pillars.map((item) => <article className="pillar" id={item.id} key={item.id} tabIndex={-1}>
-        <Image src={asset(`pillars/pillar-${item.asset}.webp`)} alt={item.alt} width={1672} height={941} />
+        <div className="editorial-image">
+          <Image src={asset(`pillars/pillar-${item.asset}.webp`)} alt={item.alt} width={1672} height={941} />
+        </div>
         <div className="pillar-caption">
           <p className="eyebrow"><i /> FIELD NOTES / {item.folio}</p>
           <h3>{item.title}</h3>

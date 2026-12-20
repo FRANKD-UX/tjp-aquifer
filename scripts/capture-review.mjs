@@ -1,13 +1,15 @@
 import { chromium } from 'playwright';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? '/tjp-aquifer';
 const url = `http://127.0.0.1:4173${prefix}/`;
+const review = process.env.REVIEW_DIR ?? 'review';
 const args = ['--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const browser = await chromium.launch({ args, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
 const shots = [['home', '01-arrival'], ['details', '02-details'], ['depth', '03-beneath-the-surface'],
-  ['purification', '04-science'], ['solutions', '05-possibilities']];
+  ['purification', '04-science'], ['solutions', '05-possibilities'], ['startup', '05-business-startup']];
 
 function allowSoftware() {
   const original = HTMLCanvasElement.prototype.getContext;
@@ -23,7 +25,7 @@ async function visit(viewport, options = {}) {
   const { software, video, throttle, portrait } = options;
   const context = await browser.newContext({ viewport, reducedMotion: software ? 'no-preference' : 'reduce',
     ...(portrait ? { deviceScaleFactor: 2, isMobile: true, hasTouch: true } : {}),
-    ...(video ? { recordVideo: { dir: 'review/raw-video', size: { width: 1152, height: 720 } } } : {}),
+    ...(video ? { recordVideo: { dir: join(review, 'raw-video'), size: { width: 1152, height: 720 } } } : {}),
   });
   const page = await context.newPage();
   if (software) await page.addInitScript(allowSoftware);
@@ -55,9 +57,38 @@ async function visit(viewport, options = {}) {
   await page.goto(url);
   await page.locator('.stage').waitFor();
   await page.waitForFunction(() => ['webgl', 'fallback'].includes(document.querySelector('.stage')?.dataset.renderer));
+  if (software) await page.locator('.stage[data-renderer="webgl"] canvas').waitFor();
   await page.locator('.hero-bottle').evaluate((image) => image.decode());
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   return { page, context };
+}
+
+async function openingFrameTimes(page) {
+  return page.evaluate(() => new Promise((resolve) => {
+    const canvas = document.querySelector('.gpu-stage canvas');
+    const samples = [];
+    let first, previous;
+    function sample(now) {
+      if (previous !== undefined) samples.push(now - previous);
+      first ??= now;
+      previous = now;
+      if (now - first < 2500) { requestAnimationFrame(sample); return; }
+      samples.sort((a, b) => a - b);
+      const ms = (index) => Number(samples[Math.floor((samples.length - 1) * index)].toFixed(1));
+      resolve({ frames: samples.length, medianMs: ms(.5), p90Ms: ms(.9), canvas: `${canvas.width}×${canvas.height}` });
+    }
+    requestAnimationFrame(sample);
+  }));
+}
+
+async function chapterShot(page, id, filename) {
+  await page.locator(`#${id}`).evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
+  if (id === 'depth') await page.waitForFunction(() => {
+    const stage = document.querySelector('.stage');
+    return stage && Number(getComputedStyle(stage).getPropertyValue('--dive')) > .95;
+  });
+  await page.waitForTimeout(650);
+  await page.screenshot({ path: join(review, filename), quality: 92 });
 }
 
 async function metrics(page) {
@@ -79,17 +110,17 @@ async function bytes(paths, gzip) {
 }
 
 try {
-  await mkdir('review', { recursive: true });
+  await mkdir(review, { recursive: true });
   const desktopPhoto = await visit({ width: 1440, height: 900 });
   await desktopPhoto.page.waitForTimeout(650);
   const desktopFallback = await metrics(desktopPhoto.page);
-  await desktopPhoto.page.screenshot({ path: 'review/01-arrival-desktop-fallback.jpg', quality: 92 });
+  await desktopPhoto.page.screenshot({ path: join(review, '01-arrival-desktop-fallback.jpg'), quality: 92 });
   await desktopPhoto.context.close();
 
   const mobile = await visit({ width: 390, height: 844 }, { portrait: true, throttle: true });
   await mobile.page.waitForTimeout(1800);
   const mobileFallback = await metrics(mobile.page);
-  await mobile.page.screenshot({ path: 'review/01-arrival-mobile.jpg', quality: 92 });
+  await mobile.page.screenshot({ path: join(review, '01-arrival-mobile.jpg'), quality: 92 });
   await mobile.context.close();
 
   const motionPhoto = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -104,20 +135,18 @@ try {
   const desktop = await visit({ width: 1440, height: 900 }, { software: true });
   await desktop.page.waitForTimeout(5400);
   const software = await metrics(desktop.page);
+  const desktopFrames = await openingFrameTimes(desktop.page);
   for (const [id, title] of shots) {
-    await desktop.page.locator(`#${id}`).evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
-    if (id === 'depth') await desktop.page.waitForFunction(() => {
-      const stage = document.querySelector('.stage');
-      return stage && Number(getComputedStyle(stage).getPropertyValue('--dive')) > .95;
-    });
-    await desktop.page.waitForTimeout(650);
-    await desktop.page.screenshot({ path: `review/${title}-desktop.jpg`, quality: 92 });
+    await chapterShot(desktop.page, id, `${title}-desktop.jpg`);
   }
   await desktop.context.close();
 
   const renderedMobile = await visit({ width: 390, height: 844 }, { portrait: true, software: true });
   await renderedMobile.page.waitForTimeout(5400);
-  await renderedMobile.page.screenshot({ path: 'review/01-arrival-mobile-webgl.jpg', quality: 92 });
+  const portraitFrames = await openingFrameTimes(renderedMobile.page);
+  await renderedMobile.page.screenshot({ path: join(review, '01-arrival-mobile-webgl.jpg'), quality: 92 });
+  await chapterShot(renderedMobile.page, 'purification', '04-science-mobile.jpg');
+  await chapterShot(renderedMobile.page, 'startup', '05-business-startup-mobile.jpg');
   const mobileRenderer = await renderedMobile.page.locator('.stage').getAttribute('data-renderer');
   await renderedMobile.context.close();
 
@@ -126,12 +155,13 @@ try {
   const { resources: softwareImages, js: graphicsJs, ...plainSoftware } = software;
   const report = { desktop: { ...plainDesktop, resources: desktopImages }, mobile: { ...plainMobile, resources: mobileImages },
     desktopWebgl: { ...plainSoftware, resources: softwareImages }, mobileRenderer,
+    softwareFrameTimes: { desktop: desktopFrames, portrait: portraitFrames },
     initialJsGzipKiB: +(await bytes(baseline, true) / 1024).toFixed(1),
     mobileJsGzipKiB: +(await bytes(mobileJs, true) / 1024).toFixed(1),
     motionJsGzipKiB: +(await bytes([...new Set(motionPaths)].filter((path) => !baseline.includes(path)), true) / 1024).toFixed(1),
     sceneJsGzipKiB: +(await bytes(graphicsJs.filter((path) => !motionPaths.includes(path)), true) / 1024).toFixed(1),
   };
-  await writeFile('review/measurements.json', JSON.stringify(report, null, 2));
+  await writeFile(join(review, 'measurements.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ ...report, desktop: plainDesktop, mobile: plainMobile, desktopWebgl: plainSoftware }));
 
   if (process.env.CAPTURE_VIDEO === '1') {
@@ -151,7 +181,7 @@ try {
     await recording.page.waitForTimeout(600);
     const video = recording.page.video();
     await recording.context.close();
-    await rename(await video.path(), 'review/scroll-experience.webm');
+    await rename(await video.path(), join(review, 'scroll-experience.webm'));
   }
 } finally {
   await browser.close();

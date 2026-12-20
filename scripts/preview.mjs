@@ -9,7 +9,7 @@ const root = resolve('out');
 const review = resolve('review');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
   '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8',
-  '.jpg': 'image/jpeg', '.webm': 'video/webm', '.json': 'application/json' };
+  '.jpg': 'image/jpeg', '.webm': 'video/webm', '.json': 'application/json', '.zip': 'application/zip' };
 
 createServer(async (request, response) => {
   try {
@@ -20,7 +20,7 @@ createServer(async (request, response) => {
     }
     if (!pathname.startsWith(`${prefix}/`)) { response.writeHead(404).end(); return; }
     const relative = pathname.slice(prefix.length);
-    const capture = relative.match(/^\/review\/((?:0[1-5]-[a-z-]+\.jpg)|scroll-experience\.webm|measurements\.json)$/);
+    const capture = relative.match(/^\/review\/((?:baseline\/)?(?:0[1-5]-[a-z-]+\.jpg|compare-[a-z-]+\.jpg|scroll-experience\.webm|(?:measurements|render-comparison)\.json|m3\.1-review\.zip))$/);
     const directory = capture ? review : root;
     const file = capture ? resolve(review, capture[1]) : resolve(root, `.${relative.endsWith('/') ? `${relative}index.html` : relative}`);
     if (!file.startsWith(`${directory}${sep}`)) { response.writeHead(404).end(); return; }

@@ -25,7 +25,7 @@ const fragment = /* glsl */`
     float edge = length(gl_PointCoord - .5);
     float dust = 1.0 - smoothstep(.1,.5,edge);
     float bubble = smoothstep(.24,.42,edge)*(1.0-smoothstep(.43,.5,edge));
-    gl_FragColor = vec4(.53,.84,1.0, vFade * mix(dust*.34, bubble*.52 + dust*.09,uDive));
+    gl_FragColor = vec4(.53,.84,1.0, vFade * mix(dust*.21, bubble*.52 + dust*.09,uDive));
   }
 `;
 

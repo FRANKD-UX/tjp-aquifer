@@ -35,7 +35,9 @@ export function Science() {
           <a className="text-link" href="#systems">Explore purification systems <Arrow /></a>
         </div>
         <figure>
-          <Image src={asset('pillars/pillar-systems.webp')} alt="Concept illustration of purification vessels, gauges and steel piping" width={1672} height={941} />
+          <div className="editorial-image">
+            <Image src={asset('pillars/pillar-systems.webp')} alt="Concept illustration of purification vessels, gauges and steel piping" width={1672} height={941} />
+          </div>
           <figcaption className="folio-label">FIG. 01 <span /> PURIFICATION SYSTEM / CONCEPT IMAGE</figcaption>
         </figure>
       </div>

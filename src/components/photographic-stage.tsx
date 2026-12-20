@@ -24,7 +24,7 @@ export function PhotographicStage() {
 
   return <div ref={stage} className="photographic-stage" aria-hidden="true">
     {layers.map(([name, width, height, smaller]) => <div className="layer" key={name}>
-      {name === 'hero-bottle' && <span className="stage-word">DROP</span>}
+      {name === 'hero-bottle' && <><div className="bottle-contact" /><span className="stage-word">DROP</span></>}
       <img className={`plate ${name}`}
       src={heroAsset(optimizedPlates.has(name) ? `${name}-small` : name)}
       srcSet={smaller ? `${heroAsset(`${name}-small`)} ${smaller}w, ${heroAsset(name)} ${width}w` : undefined}

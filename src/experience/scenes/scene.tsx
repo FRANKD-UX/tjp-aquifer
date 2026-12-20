@@ -92,8 +92,8 @@ function Set({ motion, moving, compact, onReady, onFailure }: SceneProps) {
     }
 
     if (model.current) model.current.visible = dive < .78;
-    if (key.current) key.current.intensity = .65 + reveal * 2.4 + close * .95;
-    scene.environmentIntensity = (.55 + reveal * .45) * (1 + close * .23);
+    if (key.current) key.current.intensity = .55 + reveal * 1.55 + close * .38;
+    scene.environmentIntensity = (.62 + reveal * .38) * (1 + close * .15);
     if (!framed.current) {
       framed.current = true;
       // Defer the handoff until the first draw and any synchronous shader diagnostics finish.
@@ -103,8 +103,8 @@ function Set({ motion, moving, compact, onReady, onFailure }: SceneProps) {
 
   return <>
     <Studio compact={compact} />
-    <directionalLight ref={key} position={[3, 3, 2]} color="#bbecff" />
-    <group ref={model}><Bottle compact={compact} /></group>
+    <directionalLight ref={key} position={[3.8, 4.5, 1.8]} color="#b6e7fe" />
+    <group ref={model}><Bottle compact={compact} motion={motion} /></group>
     <Water compact={compact} moving={moving} />
     <Atmosphere compact={compact} moving={moving} motion={motion} />
   </>;
