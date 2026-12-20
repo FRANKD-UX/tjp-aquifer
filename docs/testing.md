@@ -1,3 +1,25 @@
 # Testing
 
-Run `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_BASE_PATH=/tjp-aquifer npm run build`, `NEXT_PUBLIC_BASE_PATH=/tjp-aquifer npm run check:export`, and `npm test`. Playwright serves the actual export under the project prefix. See the QA section once browser evidence is captured.
+Run `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_BASE_PATH=/tjp-aquifer npm run build`, `NEXT_PUBLIC_BASE_PATH=/tjp-aquifer npm run check:export`, `npx playwright install chromium`, and `npm test`. Playwright serves the actual export under the project prefix. Use `PLAYWRIGHT_CHROMIUM_EXECUTABLE` only if you need an alternate installed browser.
+
+The functional suite verifies navigation, title, layout and lack of horizontal overflow at 320, 375, 390, 768, 1024, 1440 and 1920 px. It also exercises the camera timeline’s photographic counterpart, pause, reduced motion, missing images, a software WebGL render and context loss. Axe scans the exported document at 390 and 1440 px against WCAG 2.0/2.1 A and AA rule tags.
+
+For the review media, keep `npm run preview` running and run `CAPTURE_VIDEO=1 node scripts/capture-review.mjs`. The `review/` files stay outside `out/`. Desktop review renders in Chromium’s SwiftShader via an explicit capture-only capability override. Portrait captures include both photographic and software WebGL variants. The timing report uses Chrome PerformanceObserver, measures unique WebP and script resources, and calculates gzip sizes from the exported chunks. The throttled mobile data is a cold local run (150 ms latency, 1.6 Mbps downstream, 4× CPU slowdown), useful as a lab sample rather than a field Core Web Vitals report. Desktop uses unthrottled localhost.
+
+Real-GPU frame rates, VRAM, Safari and Firefox are not measured by this suite. Three.js can log a Clock deprecation warning from the current R3F dependency; the WebGL smoke test asserts no browser errors.
+
+## M3 verification results
+
+ESLint, TypeScript, production build and export check passed. The export check verified 22 unique local references, 11 anchors, and all 11 copied original WebPs by SHA-256. Playwright passed 13 tests, including both axe scans (no violations reported).
+
+| Metric | Measured |
+| --- | ---: |
+| Initial JavaScript (gzip) | 142.1 KiB |
+| Motion module / additional 3D code (gzip) | 43.7 / 267.1 KiB |
+| Desktop photographic / desktop WebGL opening WebPs | 430.7 / 445.0 KiB |
+| Desktop photographic / desktop WebGL total sampled WebPs | 666.6 / 680.9 KiB |
+| Portrait photographic total sampled WebPs | 219.8 KiB |
+| Desktop photographic / throttled portrait photographic LCP | 0.43 / 1.59 s |
+| Desktop photographic / throttled portrait photographic CLS | 0.0015 / 0.0016 |
+
+Chromium also fetched the lazy purification image in the desktop startup window; it accounts for the difference between the opening and total desktop WebP payloads. The 60/30 FPS targets and the GPU attachment budget remain unverified on real hardware.

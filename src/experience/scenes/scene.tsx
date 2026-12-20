@@ -14,6 +14,15 @@ function Set({ motion, moving, compact, onReady, onFailure }: SceneProps) {
   const key = useRef<DirectionalLight>(null);
   const elapsed = useRef(0);
   const getState = useThree((state) => state.get);
+  const size = useThree((state) => state.size);
+  const sampling = useRef({ total: 0, count: 0, started: 0, scale: 1 });
+
+  useEffect(() => {
+    const { setDpr } = getState();
+    const cap = Math.sqrt(3_100_000 / Math.max(1, size.width * size.height));
+    const nativeDpr = Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.5, cap);
+    setDpr(nativeDpr * sampling.current.scale);
+  }, [compact, getState, size.width, size.height]);
 
   useEffect(() => {
     const { gl } = getState();
@@ -44,12 +53,29 @@ function Set({ motion, moving, compact, onReady, onFailure }: SceneProps) {
     if (!(camera instanceof PerspectiveCamera) || !size.width || !size.height) return;
     const { story, reveal } = motion.current;
 
-    if (moving) elapsed.current += Math.min(delta, .05);
+    if (moving) {
+      const sample = sampling.current;
+      elapsed.current += Math.min(delta, .05);
+      if (elapsed.current > 2 && delta < .25 && sample.scale > .65) {
+        sample.total += delta;
+        sample.count++;
+        if (sample.total >= 2 && elapsed.current - sample.started >= 2) {
+          if (sample.total / sample.count > .033) {
+            const { viewport, setDpr } = getState();
+            sample.scale *= .8;
+            setDpr(viewport.dpr * .8);
+          }
+          sample.total = 0;
+          sample.count = 0;
+          sample.started = elapsed.current;
+        }
+      }
+    }
     const portrait = size.width <= 700;
     const close = ease(.15, 1, story);
     const dive = ease(1.05, 2, story);
     const fittedHeight = portrait
-      ? Math.min(530, Math.max(340, window.innerHeight * .53)) / size.height
+      ? Math.min(490, Math.max(315, window.innerHeight * .465)) / size.height
       : Math.min(880, Math.max(420, size.height * .67)) / size.height;
     const baseDistance = 3.39 / (2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * fittedHeight * .94);
     const targetX = portrait ? 0 : pointer.current.x * .09 + Math.sin(elapsed.current * .36) * .045;
@@ -60,7 +86,7 @@ function Set({ motion, moving, compact, onReady, onFailure }: SceneProps) {
     camera.lookAt(0, 1.69 + close * .26 - dive * 3.05, 0);
     // A shifted lens keeps the model to the right without turning the product.
     const offsetX = portrait ? 0 : size.width * -.23;
-    const offsetY = portrait ? size.height * -.19 + close * size.height * .12 : close * size.height * .055;
+    const offsetY = portrait ? size.height * -.205 + close * size.height * .12 : close * size.height * .055;
     if (camera.view?.fullWidth !== size.width || camera.view.fullHeight !== size.height || camera.view.offsetX !== offsetX || camera.view.offsetY !== offsetY) {
       camera.setViewOffset(size.width, size.height, offsetX, offsetY, size.width, size.height);
     }
@@ -87,14 +113,10 @@ function Set({ motion, moving, compact, onReady, onFailure }: SceneProps) {
 type SceneProps = { compact: boolean; moving: boolean; motion: RefObject<Motion>; onReady: () => void; onFailure: () => void };
 
 export default function Scene(props: SceneProps) {
-  const raw = typeof window === 'undefined' ? 1 : window.devicePixelRatio;
-  const pixelLimit = 3_100_000;
-  const adaptive = typeof window === 'undefined' ? 1 : Math.sqrt(pixelLimit / (window.innerWidth * window.innerHeight));
-  const dpr = Math.min(raw || 1, props.compact ? 1.25 : 1.5, adaptive);
-  return <Canvas dpr={dpr} frameloop={props.moving ? 'always' : 'demand'} performance={{ min: .5 }}
+  return <Canvas dpr={1} frameloop={props.moving ? 'always' : 'demand'}
     camera={{ near: .08, far: 45, fov: 36, position: [0, 2, 8] }}
-    gl={{ alpha: true, antialias: !props.compact, powerPreference: props.compact ? 'low-power' : 'high-performance' }}
-    onCreated={({ gl }) => { gl.setClearColor(0x020914, 0); gl.transmissionResolutionScale = props.compact ? .34 : .46; }}>
+    gl={{ alpha: true, antialias: false, powerPreference: props.compact ? 'low-power' : 'high-performance' }}
+    onCreated={({ gl }) => { gl.setClearColor(0x020914, 0); gl.transmissionResolutionScale = props.compact ? .30 : .36; }}>
     <Set {...props} />
   </Canvas>;
 }

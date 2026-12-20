@@ -8,8 +8,8 @@ export function opening(hero: HTMLElement, motion: Motion) {
   return gsap.context(() => {
     const timeline = gsap.timeline();
     timeline.to(motion, { reveal: 1, duration: 3.1, ease: 'sine.inOut' }, 0.7);
-    timeline.from('.hero-copy', { y: 8, opacity: 0.84, duration: 1.1, ease: 'power2.out' }, 2.9);
-    timeline.from('.hero-folio', { opacity: 0.78, duration: 0.85 }, 4.05);
+    timeline.from('.hero-copy', { y: 6, opacity: 0.94, duration: 1.1, ease: 'power2.out' }, 2.9);
+    timeline.from('.hero-folio', { opacity: 0.88, duration: 0.85 }, 4.05);
   }, hero);
 }
 

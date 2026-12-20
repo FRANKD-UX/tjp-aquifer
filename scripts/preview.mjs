@@ -1,0 +1,33 @@
+import { createServer } from 'node:http';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+
+const port = Number(process.env.PORT ?? 4173);
+const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? '/tjp-aquifer';
+const root = resolve('out');
+const review = resolve('review');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
+  '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8',
+  '.jpg': 'image/jpeg', '.webm': 'video/webm', '.json': 'application/json' };
+
+createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+    if (prefix && (pathname === '/' || pathname === prefix)) {
+      response.writeHead(302, { Location: `${prefix}/` }).end();
+      return;
+    }
+    if (!pathname.startsWith(`${prefix}/`)) { response.writeHead(404).end(); return; }
+    const relative = pathname.slice(prefix.length);
+    const capture = relative.match(/^\/review\/((?:0[1-5]-[a-z-]+\.jpg)|scroll-experience\.webm|measurements\.json)$/);
+    const directory = capture ? review : root;
+    const file = capture ? resolve(review, capture[1]) : resolve(root, `.${relative.endsWith('/') ? `${relative}index.html` : relative}`);
+    if (!file.startsWith(`${directory}${sep}`)) { response.writeHead(404).end(); return; }
+    const info = await stat(file);
+    if (!info.isFile()) { response.writeHead(404).end(); return; }
+    response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream', 'Content-Length': info.size });
+    if (request.method === 'HEAD') { response.end(); return; }
+    createReadStream(file).pipe(response);
+  } catch { response.writeHead(404).end(); }
+}).listen(port, '127.0.0.1', () => console.log(`TJP Aquifer preview: http://127.0.0.1:${port}${prefix}/`));

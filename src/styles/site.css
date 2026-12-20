@@ -38,20 +38,20 @@ img { max-width: 100%; }
 .main-nav a:last-child { border: 1px solid var(--line); padding-inline: 18px; }
 .menu-toggle { display: none; }
 
-.journey { position: relative; isolation: isolate; }
-.stage { position: sticky; height: 100svh; top: 0; margin-bottom: -100svh; z-index: -1; overflow: hidden; background: #040c17; }
+.journey { position: relative; isolation: isolate; overflow: clip; }
+.stage { position: sticky; height: 100svh; top: 0; margin-bottom: -100svh; z-index: -1; overflow: hidden; background: #040c17; pointer-events: none; }
 .stage, .photographic-stage { --screen-focus: 73%; --plate: clamp(420px, 67svh, 880px); }
 .stage { --zoom: 1; --lift: 0%; --dive: 0; }
-.photographic-stage { position: absolute; inset: 0; pointer-events: none; }
+.photographic-stage { position: absolute; inset: 0; pointer-events: none; --surface-drift: calc((var(--zoom) - 1) * 19svh); }
 .plate { position: absolute; display: block; max-width: none; user-select: none; pointer-events: none; }
-.hero-background { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% center; }
+.hero-background { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% center; transform: scale(calc(1 + (var(--zoom) - 1) * .20)); transform-origin: var(--screen-focus) top; }
 .hero-bottle { height: var(--plate); width: auto; left: var(--screen-focus); top: 50%; transform: translate(-50%, calc(-50% + var(--lift))) scale(var(--zoom)); opacity: calc(1 - var(--dive)); }
 .hero-rock, .hero-splash, .hero-reflection, .hero-droplets { left: var(--screen-focus); height: auto; }
-.hero-rock { width: min(52vw, 920px); top: calc(50% + var(--plate) * .454); transform: translate(-50%, -41%); opacity: calc(1 - var(--dive)); }
-.hero-splash { width: min(47vw, 760px); top: calc(50% + var(--plate) * .46); transform: translate(-50%, -77%); opacity: calc(.19 * (1 - var(--dive))); }
-.hero-reflection { width: min(60vw, 1050px); top: calc(50% + var(--plate) * .49); transform: translate(-50%, -40%); opacity: calc(.65 * (1 - var(--dive))); }
-.hero-droplets { width: min(38vw, 590px); top: 50%; transform: translate(-50%, -50%); opacity: calc(.23 * (1 - var(--dive))); }
-.dive-plate { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 43%; opacity: var(--dive); }
+.hero-rock { width: min(52vw, 920px); top: calc(50% + var(--plate) * .454 + var(--surface-drift)); transform: translate(-50%, -41%); opacity: calc(1 - var(--dive)); }
+.hero-splash { width: min(47vw, 760px); top: calc(50% + var(--plate) * .46 + var(--surface-drift)); transform: translate(-50%, -77%); opacity: calc(.19 * (1 - var(--dive))); }
+.hero-reflection { width: min(60vw, 1050px); top: calc(50% + var(--plate) * .49 + var(--surface-drift)); transform: translate(-50%, -40%); opacity: calc(.65 * (1 - var(--dive))); }
+.hero-droplets { width: min(38vw, 590px); top: 50%; transform: translate(-50%, -50%); opacity: calc(.12 * (1 - var(--dive))); }
+.dive-plate { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 43%; opacity: var(--dive); transform: translateY(calc(-12% * var(--dive))) scale(calc(1 + .32 * var(--dive))); }
 .stage-vignette { position: absolute; inset: 0; background: linear-gradient(90deg, #030811f5 0%, #030811bc 31%, #03081113 64%), linear-gradient(0deg, #030811e6, transparent 25%, transparent 74%, #03081188); }
 .stage[data-renderer='webgl'] .hero-bottle { opacity: 0; }
 .gpu-stage { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
@@ -142,7 +142,7 @@ h1 em, h2 em { color: var(--cyan); font-style: normal; }
 }
 
 @media (max-width: 700px) {
-  .stage, .photographic-stage { --screen-focus: 50%; --plate: clamp(340px, 53svh, 530px); }
+  .stage, .photographic-stage { --screen-focus: 50%; --plate: clamp(315px, 46.5svh, 490px); }
   .hero { min-height: max(860px, 100svh); }
   .stage { height: max(860px, 100svh); margin-bottom: calc(-1 * max(860px, 100svh)); top: min(0px, calc(100svh - 860px)); }
   .hero-inner { align-items: flex-start; padding-block: calc(var(--header) + 37px) 62px; }
@@ -154,9 +154,9 @@ h1 em, h2 em { color: var(--cyan); font-style: normal; }
   .button { min-height: 44px; padding-inline: 8px; gap: 4px; font-size: 10px; }
   .button svg { width: 15px; height: 15px; }
   .hero-background { object-position: 67% bottom; }
-  .stage-vignette { background: linear-gradient(180deg, #030811 4%, #030811e8 29%, #03081128 62%, #030811 100%); }
-  .hero-bottle, .hero-droplets { top: 69%; }
-  .hero-rock, .hero-reflection, .hero-splash { top: calc(69% + var(--plate) * .458); width: min(108vw, 550px); }
+  .stage-vignette { background: linear-gradient(180deg, #030811 4%, #030811e8 29%, #03081128 62%, #03081167 89%, #030811 100%); }
+  .hero-bottle, .hero-droplets { top: 70.5%; }
+  .hero-rock, .hero-reflection, .hero-splash { top: calc(70.5% + var(--plate) * .458 + var(--surface-drift)); width: min(108vw, 550px); }
   .hero-droplets { width: min(76vw, 390px); }
   .hero-rock { transform: translate(-50%, -41%); }
   .hero-index { display: none; }
@@ -170,6 +170,7 @@ h1 em, h2 em { color: var(--cyan); font-style: normal; }
   .chapter-shell h2, .science h2, .solutions h2 { font-size: clamp(49px, 11vw, 77px); }
   .chapter-copy { max-width: 300px; }
   .journey[data-moving='false'] .detail { background-position: center, center -60px; background-size: auto, auto 77%; }
+  .journey[data-moving='false'] .depth { background-image: linear-gradient(90deg, #030811eb 6%, #0308113a), linear-gradient(0deg, #030811, transparent 30%), var(--static-depth-small); }
   .science, .solutions { padding-block: 46px 70px; }
   .science-layout, .solutions-intro, .pillar, .pillar:nth-of-type(even), .footer-layout { display: grid; grid-template-columns: 1fr; }
   .science-layout { gap: 33px; }
@@ -181,6 +182,11 @@ h1 em, h2 em { color: var(--cyan); font-style: normal; }
   .pillar:nth-of-type(even) img, .pillar:nth-of-type(even) .pillar-caption { grid-column: auto; grid-row: auto; }
   .pillar .eyebrow { margin-bottom: 12px; }
   .footer-end .folio-label { text-align: right; }
+}
+
+@media (max-width: 360px) {
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .button { font-size: 9px; padding-inline: 5px; gap: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

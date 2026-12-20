@@ -50,7 +50,7 @@ export const waterShader = {
         + vec3(0.025,0.31,0.57) * (sparkle * 0.85 + caustic * 0.09);
       float contact = 1.0 - smoothstep(0.15,1.6,length(p));
       float fade = 1.0 - smoothstep(1.5,7.6,length(p * vec2(0.52,1.0)));
-      gl_FragColor = vec4(color, fade * (0.09 + fresnel * .37 + sparkle * .28 + contact * .16));
+      gl_FragColor = vec4(color, fade * (0.06 + fresnel * .29 + sparkle * .27 + contact * .05));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }

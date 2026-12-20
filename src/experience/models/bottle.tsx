@@ -1,6 +1,15 @@
-import { Instances, Instance } from '@react-three/drei';
+import { Instances, Instance, useTexture } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
+import { SRGBColorSpace, type Texture } from 'three';
+import { asset } from '@/lib/assets';
 import { bottleGeometry, oval } from './bottle-geometry';
+import { refractPlate } from './optical-material';
+
+function setPlateColorSpace(texture: Texture) {
+  texture.colorSpace = SRGBColorSpace;
+  texture.needsUpdate = true;
+}
 
 function BottleOptics({ compact }: { compact: boolean }) {
   const [shell, water] = useMemo(() => {
@@ -8,17 +17,26 @@ function BottleOptics({ compact }: { compact: boolean }) {
     return [bottleGeometry('shell', segments), bottleGeometry('water', segments)];
   }, [compact]);
 
+  const { width, height } = useThree((state) => state.size);
+  const plate = useTexture(asset('hero/hero-background-small.webp'), setPlateColorSpace);
+  useEffect(() => () => plate.dispose(), [plate]);
   useEffect(() => () => { shell.dispose(); water.dispose(); }, [shell, water]);
+  const optics = useMemo(() => refractPlate(plate, width / Math.max(1, height), width <= 700), [plate, width, height]);
+
+  // Resize changes the UV crop; remount only the materials so their uniform values are refreshed.
+  const crop = `${width}-${height}`;
 
   return <>
     <mesh geometry={water} renderOrder={1}>
-      <meshPhysicalMaterial color="#e6f8ff" transmission={0.98} roughness={0.055} ior={1.333}
-        thickness={0.62} attenuationColor="#a7dcf1" attenuationDistance={4.6} envMapIntensity={0.85} />
+      <meshPhysicalMaterial key={`water-${crop}`} color="#e6f8ff" transmission={1} roughness={0.053} ior={1.333}
+        thickness={0.69} attenuationColor="#7fc8ea" attenuationDistance={3.6} envMapIntensity={1.1}
+        transparent depthWrite={false} onBeforeCompile={optics} />
     </mesh>
     <mesh geometry={shell} renderOrder={2}>
-      <meshPhysicalMaterial color="#f5fcff" transmission={1} roughness={0.077} ior={1.47}
-        thickness={0.094} attenuationDistance={6} attenuationColor="#c9eeff"
-        clearcoat={0.85} clearcoatRoughness={0.07} envMapIntensity={1.4} />
+      <meshPhysicalMaterial key={`shell-${crop}`} color="#f5fcff" transmission={1} roughness={0.087} ior={1.47}
+        thickness={0.16} attenuationDistance={6} attenuationColor="#c9eeff"
+        clearcoat={0.7} clearcoatRoughness={0.083} envMapIntensity={1.45}
+        transparent depthWrite={false} onBeforeCompile={optics} />
     </mesh>
   </>;
 }
@@ -54,13 +72,13 @@ function Condensation({ compact }: { compact: boolean }) {
     const theta = i * 2.39996;
     const y = 0.24 + ((i * 613 % 487) / 487) * 2.12;
     const [x, z] = oval(theta, 0.539, 0.419, 5);
-    const size = 0.004 + ((i * 13 % 31) / 31) ** 3 * 0.024;
+    const size = 0.003 + ((i * 13 % 31) / 31) ** 3 * 0.018;
     return { x, y, z, size, theta };
   }), [count]);
 
   return <Instances limit={186} range={count} renderOrder={3}>
     <sphereGeometry args={[1, 8, 6]} />
-    <meshPhysicalMaterial color="#b4e8fb" transparent opacity={0.64} depthWrite={false}
+    <meshPhysicalMaterial color="#b4e8fb" transparent opacity={0.51} depthWrite={false}
       roughness={0.11} clearcoat={1} envMapIntensity={1.55} />
     {drops.map(({ x, y, z, size, theta }, i) => <Instance key={i} position={[x, y, z]}
       rotation-y={Math.PI / 2 - theta} scale={[size, size * 1.28, size * 0.52]} />)}
