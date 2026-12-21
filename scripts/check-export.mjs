@@ -3,20 +3,26 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-const html = await readFile('out/index.html', 'utf8');
-const resourceTags = html.replace(/<link[^>]+rel="preconnect"[^>]*>/g, '');
-const references = [...resourceTags.matchAll(/(?:src|href)="([^"#]+)"/g),
-  ...html.matchAll(/(?:srcSet|imageSrcSet)="([^"]+)"/gi)].flatMap(([, attribute]) =>
-    attribute.split(',').map((value) => value.trim().split(' ')[0]))
-  .filter((url) => url.startsWith('/'));
-assert(references.some((url) => url.startsWith(`${prefix}/_next/`)));
-assert(references.some((url) => url.startsWith(`${prefix}/assets/`)));
-for (const url of new Set(references)) {
-  assert(url.startsWith(`${prefix}/`), `Unexpected asset prefix: ${url}`);
-  await readFile(`out${url.slice(prefix.length)}`);
+const references = new Set();
+let anchorCount = 0;
+for (const route of ['/', '/purification/']) {
+  const html = await readFile(`out${route}index.html`, 'utf8');
+  const tags = html.replace(/<link[^>]+rel="preconnect"[^>]*>/g, '');
+  const urls = [...tags.matchAll(/(?:src|href)="([^"#]+)"/g), ...tags.matchAll(/(?:srcSet|imageSrcSet)="([^"]+)"/gi)]
+    .flatMap(([, attribute]) => attribute.split(',').map((value) => value.trim().split(' ')[0]))
+    .filter((url) => url.startsWith('/'));
+  assert(urls.some((url) => url.startsWith(`${prefix}/_next/`)));
+  assert(urls.some((url) => url.startsWith(`${prefix}/assets/`)));
+  for (const url of new Set(urls)) {
+    assert(url.startsWith(`${prefix}/`), `Unexpected asset prefix: ${url}`);
+    const path = url.slice(prefix.length);
+    await readFile(`out${path}${path.endsWith('/') ? 'index.html' : ''}`);
+    references.add(url);
+  }
+  const anchors = new Set([...html.matchAll(/href="#([^" ]+)"/g)].map(([, id]) => id));
+  for (const id of anchors) assert(html.includes(`id="${id}"`), `Missing anchor: ${route}#${id}`);
+  anchorCount += anchors.size;
 }
-const anchors = [...html.matchAll(/href="#([^" ]+)"/g)].map(([, id]) => id);
-for (const id of new Set(anchors)) assert(html.includes(`id="${id}"`), `Missing anchor: ${id}`);
 
 const manifest = JSON.parse(await readFile('docs/source-asset-manifest.json', 'utf8'));
 const originals = manifest.filter((entry) => entry.path.endsWith('.webp'));
@@ -25,4 +31,4 @@ for (const { path, sha256 } of originals) {
   assert.equal(createHash('sha256').update(data).digest('hex'), sha256, path);
 }
 await readFile('out/.nojekyll');
-console.log(`Static export verified at ${prefix || '/' }: ${new Set(references).size} references, ${new Set(anchors).size} anchors, ${originals.length} original assets.`);
+console.log(`Static export verified at ${prefix || '/' }: 2 routes, ${references.size} references, ${anchorCount} anchors, ${originals.length} original assets.`);

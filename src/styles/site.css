@@ -146,6 +146,7 @@ h1 em, h2 em { color: var(--cyan); font-style: normal; }
 .chapter-rule span:last-child { text-align: right; }
 .science-layout { display: grid; grid-template-columns: .96fr 1.04fr; align-items: center; gap: 4vw; margin-top: clamp(65px, 8vw, 130px); }
 .science h2 { font-size: clamp(55px, 6.2vw, 120px); }
+.science .text-link + .text-link { display: flex; margin-top: 8px; }
 .science figure { margin: 0; }
 .editorial-image { position: relative; isolation: isolate; overflow: hidden; background: #071321; }
 .editorial-image img { display: block; width: 100%; height: auto; aspect-ratio: 1.78; object-fit: cover; filter: saturate(.80) brightness(.91); }
