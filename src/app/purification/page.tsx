@@ -58,6 +58,7 @@ export default function PurificationPage() {
         <h2 id="consultation-title">Start with your water.</h2>
         <p className="purification-lead">Prepare a short brief for a water treatment consultation. No business contact channel has been confirmed, so this page prepares a copyable summary in your browser only.</p>
         <PurificationEnquiry />
+        <a className="text-link purification-supply-link" href={sitePath('/water/#supply-enquiry')}>Planning bottled-water supply? <Arrow /></a>
       </section>
 
       <section className="shell purification-section" id="questions" aria-labelledby="questions-title">

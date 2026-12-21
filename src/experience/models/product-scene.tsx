@@ -32,7 +32,7 @@ function Product({ angle, aim, zoom, reduced, ready, fail }: Props) {
     const current = pose.current;
     const angleError = MathUtils.euclideanModulo(angle - current.angle + Math.PI, 2 * Math.PI) - Math.PI;
     const blend = reduced || !drawn.current ? 1 : 1 - Math.exp(-9 * Math.min(delta, .04));
-    current.angle += Math.abs(angleError) < .001 ? angleError : angleError * blend;
+    current.angle = Math.abs(angleError) < .001 || blend === 1 ? angle : current.angle + angleError * blend;
     current.aim = Math.abs(aim - current.aim) < .001 ? aim : MathUtils.lerp(current.aim, aim, blend);
     current.zoom = Math.abs(zoom - current.zoom) < .001 ? zoom : MathUtils.lerp(current.zoom, zoom, blend);
     model.current.rotation.y = current.angle;

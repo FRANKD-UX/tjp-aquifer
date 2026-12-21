@@ -71,6 +71,7 @@
 .ro-enquiry-status { color: var(--cyan); font-size: 13px; margin: 12px 0 0; }
 .ro-enquiry-status:empty { margin: 0; }
 .purification-footer { padding-block: 30px 55px; }
+.purification-supply-link { margin-top: 14px; }
 @media (max-width: 700px) {
   .purification-hero { min-height: 650px; }
   .purification-hero-image { width: 100%; height: 68%; object-position: 62% center; }

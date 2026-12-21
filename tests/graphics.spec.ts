@@ -4,6 +4,37 @@ import { componentIds } from '../src/content/purification';
 test.use({ launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   args: ['--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
 
+test('Water loads the bottle on request and restores the photograph after context loss', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: WebGLContextAttributes) {
+      return Reflect.apply(original, this, [type, options && { ...options, failIfMajorPerformanceCaveat: false }]);
+    } as typeof original;
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('./water/#bottle-study');
+  const study = page.locator('.bottle-study');
+  await expect(study.locator('canvas')).toHaveCount(0);
+  await study.getByRole('button', { name: 'Load 3D viewer' }).click();
+  await expect(study).toHaveAttribute('data-renderer', 'webgl', { timeout: 40_000 });
+  await study.getByRole('button', { name: 'Rotate right' }).click();
+  await study.getByRole('button', { name: 'Waterline' }).click();
+  await expect(study).toHaveAttribute('data-detail', 'waterline');
+  await study.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const context = canvas.getContext('webgl2');
+    if (!context || context.getError() !== context.NO_ERROR) throw new Error('Expected a healthy WebGL context');
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+  });
+  await expect(study).toHaveAttribute('data-renderer', 'fallback');
+  await expect(study.locator('img')).toBeVisible();
+  await expect(study).toHaveAttribute('data-detail', 'waterline');
+  expect(errors).toEqual([]);
+});
+
 test('keeps the photographic bottle until WebGL has drawn', async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 820, height: 640 });
@@ -40,7 +71,9 @@ test('keeps the photographic bottle until WebGL has drawn', async ({ page }) => 
 });
 
 test('purification draws on demand, plays the split flow and reassembles', async ({ page }) => {
-  test.setTimeout(65_000);
+  // The software renderer can block the browser while compiling the skid's first frame.
+  test.setTimeout(110_000);
+  page.setDefaultTimeout(20_000);
   await page.setViewportSize({ width: 840, height: 680 });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

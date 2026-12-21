@@ -23,6 +23,14 @@ for (const route of routes) {
   const anchors = new Set([...html.matchAll(/href="#([^" ]+)"/g)].map(([, id]) => id));
   for (const id of anchors) assert(html.includes(`id="${id}"`), `Missing anchor: ${route}#${id}`);
   anchorCount += anchors.size;
+  for (const [, url, id] of html.matchAll(/href="(\/[^"#]*)#([^" ]+)"/g)) {
+    assert(url.startsWith(`${prefix}/`), `Unexpected link prefix: ${url}`);
+    const routePath = url.slice(prefix.length);
+    assert(routes.includes(routePath), `Missing route: ${url}`);
+    const target = await readFile(`out${routePath}index.html`, 'utf8');
+    assert(target.includes(`id="${id}"`), `Missing cross-page anchor: ${url}#${id}`);
+    anchorCount++;
+  }
 }
 
 const manifest = JSON.parse(await readFile('docs/source-asset-manifest.json', 'utf8'));

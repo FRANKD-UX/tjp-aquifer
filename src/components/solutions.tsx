@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { company, pillars } from '@/content/editorial';
-import { asset } from '@/lib/assets';
+import { asset, sitePath } from '@/lib/assets';
 import { Arrow } from './icons';
 import { Wordmark } from './navigation';
 
@@ -23,6 +23,7 @@ export function Solutions() {
           <p className="eyebrow"><i /> FIELD NOTES / {item.folio}</p>
           <h3>{item.title}</h3>
           <p>{item.body}</p>
+          {item.id === 'water' && <a href={sitePath('/water/')} className="text-link">Explore water products and supply <Arrow /></a>}
         </div>
       </article>)}
     </div>

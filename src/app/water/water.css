@@ -9,7 +9,7 @@
 .water-hero-rock { width: min(55vw, 930px); height: auto; transform: translate(-50%, -46%); }
 .water-hero-bottle { height: var(--bottle-height); width: auto; transform: translate(-50%, -96.9%); filter: brightness(.91); }
 .water-hero-contact { width: calc(var(--bottle-height) * .36); height: calc(var(--bottle-height) * .045); transform: translate(-50%, -50%); background: radial-gradient(ellipse, #020710cc, transparent 72%); }
-.water-hero-glint { position: absolute; inset: 14% 0 6% 40%; background: radial-gradient(ellipse at 70% 58%, #389dca52, transparent 64%); animation: water-glint 10s ease-in-out infinite alternate; }
+.water-hero-glint { position: absolute; inset: 14% 0 6% 40%; background: radial-gradient(ellipse at 70% 58%, #389dca52, transparent 64%); animation: water-glint 4.5s ease-out both; }
 @keyframes water-glint { to { transform: translate(-4%, 3%) scale(1.1); opacity: .58; } }
 .water-hero-inner { display: flex; align-items: center; position: relative; min-height: inherit; padding-block: calc(var(--header) + 32px) 104px; }
 .water-hero-copy { max-width: 69%; }
@@ -60,6 +60,7 @@
 .supply-brief .button:disabled { color: var(--muted); cursor: default; }
 .supply-brief .supply-channel { margin: 16px 0 0; font-size: 12px; }
 .water-footer { padding-block: 34px 54px; }
+.water-footer nav { display: flex; flex-wrap: wrap; gap: 8px clamp(18px, 3.2vw, 44px); padding-top: 12px; }
 @media (min-width: 701px) and (max-width: 1050px) {
   .water-hero { --bottle-height: clamp(460px, 64svh, 650px); min-height: max(685px, 83svh); }
   .water-hero h1 { font-size: clamp(60px, 8.15vw, 88px); }
@@ -84,3 +85,8 @@
   .supply-brief { border-left: none; border-top: 1px solid var(--line); }
 }
 @media (max-width: 460px) { .supply-fields { grid-template-columns: 1fr; } }
+@media (max-width: 360px) {
+  .water-hero h1 { font-size: calc(13vw - 1px); }
+  .water-return { font-size: 11px; gap: 7px; }
+}
+@media (prefers-reduced-motion: reduce) { .water-hero-glint { animation: none; } }

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { navigation } from '@/content/editorial';
+import { sitePath } from '@/lib/assets';
 import { Mark } from './icons';
 
 export function Wordmark() {
@@ -23,7 +24,7 @@ export function Navigation() {
         {open ? 'Close' : 'Menu'} <span aria-hidden="true">{open ? '−' : '+'}</span>
       </button>
       <nav id="main-nav" className="main-nav" aria-label="Main navigation" data-open={open}>
-        {navigation.map(([label, id]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>{label}</a>)}
+        {navigation.map(([label, id]) => <a key={id} href={id === 'water' ? sitePath('/water/') : `#${id}`} onClick={() => setOpen(false)}>{label}</a>)}
       </nav>
     </div>
   </header>;

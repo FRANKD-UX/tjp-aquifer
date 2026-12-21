@@ -21,3 +21,13 @@ No price, stock, minimum, certification, SKU, delivery estimate or service cover
 - **M5.3:** draft personal and commercial supply briefs, including partially specified requests; edit both the source details and generated draft.
 - **M5.4:** reuse M4's local copy behaviour, with a manual-copy fallback and clear unsent status. Do not send or persist drafts off-page.
 - **M5.5:** base-path links, independent responsive compositions, integrated cross-links, and complete static, accessibility, browser and native-renderer checks. GitHub Pages stays on the accepted baseline pending approval.
+
+## Architecture and review
+
+The Water route is a static App Router export. The home navigation links directly to it; the original `#water` chapter also remains accessible from the Solutions index. The Water footer connects to the published Purification Explorer, its consultation form, and the existing Business Startup chapter. There is no route pretending the future Startup Studio is live.
+
+The initial Water page uses the existing WebP plates and a photographic close-up interface. The studio scene is a deferred client chunk and uses the existing Bottle, Studio, Three.js and React Three Fiber code. It renders on demand, shares the existing bottle materials, and substitutes studio fill for the cinematic background in refraction. Motion preference disables easing and the introductory light movement. WebGL loss restores the photograph without discarding the selected detail. Rotation is available in 3D; the photograph supports zoom and the same three details.
+
+The Water and Purification forms share local copy and manual selection. Only a category is required for a Water draft. Rebuilding from the form is explicit and replaces draft edits. No enquiry is sent or stored on a server; the draft is lost after navigating away or reloading. No email or WhatsApp destination is configured.
+
+Run `NEXT_PUBLIC_BASE_PATH=/tjp-aquifer npm run build`, `NEXT_PUBLIC_BASE_PATH=/tjp-aquifer npm run check:export`, and `npm test`. With the production preview running, `node scripts/review-water.mjs <homepage-url>` records the complete desktop flow, captures portrait and tablet stills, and measures first frame, frame intervals while rotating, LCP and gzip script payloads. Use `REVIEW_MODE=capture` or `REVIEW_MODE=performance` to run only one part. Native headed Chrome, viewport emulation and forced SwiftShader are reported separately. `review/m5/` is outside the static export.

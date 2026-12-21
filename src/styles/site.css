@@ -166,7 +166,8 @@ h1 em, h2 em { color: var(--cyan); font-style: normal; }
 .pillar:nth-of-type(even) .editorial-image { grid-column: 2; grid-row: 1; }
 .pillar:nth-of-type(even) .pillar-caption { grid-column: 1; grid-row: 1; }
 .pillar h3 { font-size: clamp(41px, 5.2vw, 95px); line-height: .98; margin-bottom: 18px; }
-.pillar-caption > p:last-child, .site-footer p { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 330px; margin-bottom: 0; }
+.pillar-caption > p:not(.eyebrow), .site-footer p { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 330px; margin-bottom: 0; }
+.pillar-caption .text-link { margin-top: 10px; }
 .site-footer { padding-block: 57px 66px; }
 .footer-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; padding-block: 58px; }
 .site-footer h2 { font-size: 29px; letter-spacing: -.04em; margin-bottom: 12px; }

@@ -71,6 +71,14 @@ export default function WaterPage() {
         <WaterSupplyEnquiry />
       </section>
     </main>
-    <footer className="shell water-footer"><a className="text-link" href={sitePath('/')}>Back to The Fluid Experience <Arrow /></a></footer>
+    <footer className="shell water-footer">
+      <div className="chapter-rule"><span>TJP AQUIFER</span><span>CONTINUE THE EXPERIENCE</span></div>
+      <nav aria-label="Related experiences">
+        <a className="text-link" href={sitePath('/purification/')}>Purification Explorer <Arrow /></a>
+        <a className="text-link" href={sitePath('/purification/#consultation')}>Water treatment consultation <Arrow /></a>
+        <a className="text-link" href={sitePath('/#startup')}>Business Startup chapter <Arrow /></a>
+        <a className="text-link" href={sitePath('/')}>Back to The Fluid Experience <Arrow /></a>
+      </nav>
+    </footer>
   </div>;
 }
