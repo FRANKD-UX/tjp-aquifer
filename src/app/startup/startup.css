@@ -77,6 +77,14 @@
 .studio-results thead th { color: var(--cyan); }
 .studio-formulas { margin-top: 15px; }
 .studio-formulas summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--cyan); font-size: 14px; }
+.studio-checklist { border: 1px solid var(--line); background: #081523; padding: clamp(15px, 3vw, 34px); }
+.studio-check-count { color: var(--cyan); font-size: 14px; font-weight: 750; margin: 0 0 16px; }
+.studio-checklist ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
+.studio-checklist li { border-top: 1px solid var(--line); padding-top: 4px; }
+.studio-checklist label { display: flex; align-items: center; gap: 9px; min-height: 44px; color: var(--ice); font-weight: 760; font-size: 14px; cursor: pointer; }
+.studio-checklist input { width: 17px; height: 17px; accent-color: var(--cyan); flex: none; }
+.studio-checklist li p { color: var(--muted); font-size: 13px; line-height: 1.65; margin: 0 0 9px 29px; }
+.studio-checklist li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cyan); font-size: 12px; margin-left: 29px; text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 701px) and (max-width: 1050px) {
   .startup-hero { min-height: clamp(620px, 76svh, 870px); }
   .startup-hero-image { width: 90%; object-position: 64% center; }
@@ -95,5 +103,6 @@
   .studio-zone-panel { border-left: 0; border-top: 1px solid var(--line); }
   .studio-zone-panel ol { grid-template-columns: 1fr 1fr; }
   .studio-finance-fields { grid-template-columns: 1fr; }
+  .studio-checklist ul { grid-template-columns: 1fr; }
 }
 @media (max-width: 460px) { .studio-model-reading dl { grid-template-columns: 1fr; } }

@@ -1,15 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { businessModels, modelFactIds, modelFacts, modelIds, type BusinessModel } from '@/content/startup';
+import { businessModels, modelFactIds, modelFacts, modelIds, type BusinessModel, type ReadinessId } from '@/content/startup';
 import { StartupFacility } from './startup-facility';
 import { StartupFinance } from './startup-finance';
 import type { ScenarioInputs } from '@/lib/startup-finance';
+import { StartupReadiness } from './startup-readiness';
+
+const blank: ScenarioInputs = { Low: {}, Base: {}, High: {} };
 
 export function StartupStudio() {
   const [model, setModel] = useState<BusinessModel>('refill');
-  const [inputs, setInputs] = useState<ScenarioInputs>({ Low: {}, Base: {}, High: {} });
+  const [finances, setFinances] = useState<Partial<Record<BusinessModel, ScenarioInputs>>>({});
+  const [readiness, setReadiness] = useState<Partial<Record<BusinessModel, ReadinessId[]>>>({});
   const selected = businessModels[model];
+  const inputs = finances[model] ?? blank;
+  const checked = readiness[model] ?? [];
 
   return <div className="startup-studio">
     <section aria-labelledby="startup-model-title" className="studio-part" id="startup-model">
@@ -29,6 +35,13 @@ export function StartupStudio() {
     </section>
     <StartupFacility model={model} />
     <StartupFinance unit={selected.unit} inputs={inputs} change={(scenario, field, value) =>
-      setInputs((current) => ({ ...current, [scenario]: { ...current[scenario], [field]: value } }))} />
+      setFinances((current) => {
+        const prior = current[model] ?? blank;
+        return { ...current, [model]: { ...prior, [scenario]: { ...prior[scenario], [field]: value } } };
+      })} />
+    <StartupReadiness checked={checked} toggle={(id) => setReadiness((current) => {
+      const prior = current[model] ?? [];
+      return { ...current, [model]: prior.includes(id) ? prior.filter((item) => item !== id) : [...prior, id] };
+    })} />
   </div>;
 }

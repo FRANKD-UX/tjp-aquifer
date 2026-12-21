@@ -62,3 +62,17 @@ export const businessModels = {
 export type BusinessModel = keyof typeof businessModels;
 export const modelIds = Object.keys(businessModels) as BusinessModel[];
 export const modelFactIds = Object.keys(modelFacts) as (keyof typeof modelFacts)[];
+
+export const readinessItems = [
+  { id: 'model', title: 'Choose a business model', action: 'Define the customer, sale unit and whether you will treat water yourself or buy sealed product.' },
+  { id: 'source', title: 'Assess the water source or supplier', action: 'Confirm supply reliability and traceability. If taking water from a resource, check water-use entitlement and the approval or registration path.', link: { label: 'DWS authorisation guide', url: startupSources.waterUse } },
+  { id: 'testing', title: 'Plan water quality testing', action: 'Agree which tests and sampling points apply to your operation. For sealed supplier stock, obtain the relevant documentation and lot records.', link: { label: 'SABS water testing', url: startupSources.testing } },
+  { id: 'treatment', title: 'Confirm treatment requirements', action: 'Use source results and the product category to determine treatment; for the distribution model, verify the supplier process instead.', link: { label: 'Packaged-water rules and categories', url: startupSources.packaged } },
+  { id: 'premises', title: 'Check premises suitability', action: 'Ask Environmental Health about the proposed site, hygiene, drainage, storage, waste and the applicable Certificate of Acceptability requirements.', link: { label: 'R638 premises and hygiene', url: startupSources.hygiene } },
+  { id: 'equipment', title: 'Select and compare equipment', action: 'Request written specifications and quotes, check cleaning and maintenance needs, and confirm support and service access.' },
+  { id: 'regulation', title: 'Check applicable regulatory requirements', action: 'Confirm the latest rules with the relevant authorities, including water use, food premises and packaged-water labels where applicable.', link: { label: 'R455 packaged-water amendment', url: startupSources.amendment } },
+  { id: 'procedures', title: 'Write operating procedures', action: 'Plan cleaning, monitoring, records, traceability, waste and how staff will handle complaints and incidents.' },
+  { id: 'distribution', title: 'Plan fulfilment and distribution', action: 'Confirm pickup or transport arrangements, delivery responsibilities, stock protection and traceable lots where applicable.', link: { label: 'R638 hygiene and food transport', url: startupSources.hygiene } },
+  { id: 'finance', title: 'Review financial readiness', action: 'Use current quotes and realistic sales assumptions, check your working capital and test what happens when sales are lower.' },
+] as const;
+export type ReadinessId = (typeof readinessItems)[number]['id'];
