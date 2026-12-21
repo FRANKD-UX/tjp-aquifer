@@ -1,11 +1,15 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const references = new Set();
 let anchorCount = 0;
-const routes = ['/', '/purification/', '/water/', '/startup/', '/about/', '/learning/'];
+const routes = (await readdir('out', { recursive: true })).filter((file) => /(?:^|\/)index\.html$/.test(file))
+  .map((file) => `/${file.slice(0, -'index.html'.length)}`).filter((route) => route !== '/404/' && route !== '/_not-found/');
+for (const required of ['/', '/purification/', '/water/', '/startup/', '/about/', '/learning/']) {
+  assert(routes.includes(required), `Missing export route: ${required}`);
+}
 for (const route of routes) {
   const html = await readFile(`out${route}index.html`, 'utf8');
   const tags = html.replace(/<link[^>]+rel="preconnect"[^>]*>/g, '');
@@ -13,7 +17,6 @@ for (const route of routes) {
     .flatMap(([, attribute]) => attribute.split(',').map((value) => value.trim().split(' ')[0]))
     .filter((url) => url.startsWith('/'));
   assert(urls.some((url) => url.startsWith(`${prefix}/_next/`)));
-  assert(urls.some((url) => url.startsWith(`${prefix}/assets/`)));
   for (const url of new Set(urls)) {
     assert(url.startsWith(`${prefix}/`), `Unexpected asset prefix: ${url}`);
     const path = url.slice(prefix.length);

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { EditorialHeader } from '@/components/editorial-header';
-import { articles, learningCategories } from '@/content/learning';
+import { LearningIndex } from '@/components/learning-index';
+import { articles, learningCategories, readingTime } from '@/content/learning';
 import { asset } from '@/lib/assets';
 import '../editorial.css';
 
@@ -22,9 +23,9 @@ export default function LearningPage() {
       <section className="shell editorial-section" aria-labelledby="library-title">
         <h2 id="library-title">The reference shelf.</h2>
         <p className="editorial-deck">Short, sourced guides from The Fluid Experience. The hub is an editorial resource, not a training programme or an operating manual.</p>
-        <ul className="learning-list">{articles.map((article) => <li key={article.slug}>
-          <p className="learning-topic">{learningCategories[article.category].name}</p><h3>{article.title}</h3><p>{article.summary}</p>
-        </li>)}</ul>
+        <LearningIndex categories={Object.values(learningCategories).map(({ name }) => name)}
+          entries={articles.map((article) => ({ slug: article.slug, title: article.title, summary: article.summary, topics: article.topics,
+            category: learningCategories[article.category].name, minutes: readingTime(article) }))} />
       </section>
     </main>
   </div>;
