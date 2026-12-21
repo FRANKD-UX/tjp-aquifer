@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Arrow, Mark } from '@/components/icons';
+import { PurificationExplorer } from '@/components/purification-explorer';
 import { componentIds, components, faqs, stages } from '@/content/purification';
 import { asset, sitePath } from '@/lib/assets';
 import './purification.css';
@@ -35,10 +36,7 @@ export default function PurificationPage() {
         <div className="chapter-rule"><span>01 / THE SYSTEM</span><span>COMMERCIAL REVERSE OSMOSIS</span></div>
         <h2 id="explorer-title">Inside the system.</h2>
         <p className="purification-lead">An educational model based on the Watts LC-40 two-vessel layout. It does not represent equipment verified to be made, supplied or installed by TJP Aquifer.</p>
-        <figure className="ro-diagram">
-          <figcaption>Representative flow path</figcaption>
-          <ol>{stages.map((stage) => <li key={stage.name}>{stage.name}</li>)}</ol>
-        </figure>
+        <PurificationExplorer />
       </section>
 
       <section className="shell purification-section" id="treatment" aria-labelledby="treatment-title">
