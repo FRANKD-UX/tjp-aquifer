@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const references = new Set();
 let anchorCount = 0;
-for (const route of ['/', '/purification/']) {
+const routes = ['/', '/purification/', '/water/'];
+for (const route of routes) {
   const html = await readFile(`out${route}index.html`, 'utf8');
   const tags = html.replace(/<link[^>]+rel="preconnect"[^>]*>/g, '');
   const urls = [...tags.matchAll(/(?:src|href)="([^"#]+)"/g), ...tags.matchAll(/(?:srcSet|imageSrcSet)="([^"]+)"/gi)]
@@ -31,4 +32,4 @@ for (const { path, sha256 } of originals) {
   assert.equal(createHash('sha256').update(data).digest('hex'), sha256, path);
 }
 await readFile('out/.nojekyll');
-console.log(`Static export verified at ${prefix || '/' }: 2 routes, ${references.size} references, ${anchorCount} anchors, ${originals.length} original assets.`);
+console.log(`Static export verified at ${prefix || '/' }: ${routes.length} routes, ${references.size} references, ${anchorCount} anchors, ${originals.length} original assets.`);
