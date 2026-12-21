@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { EditorialHeader } from '@/components/editorial-header';
+import { EditorialFooter, EditorialHeader } from '@/components/editorial-header';
 import { FounderProfileLink } from '@/components/founder-profile-link';
 import { Arrow } from '@/components/icons';
 import { waterSource } from '@/content/water';
@@ -43,5 +43,6 @@ export default function AboutPage() {
         <FounderProfileLink />
       </section>
     </main>
+    <EditorialFooter current="/about/" />
   </div>;
 }

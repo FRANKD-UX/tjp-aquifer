@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { EditorialHeader } from '@/components/editorial-header';
+import { EditorialFooter, EditorialHeader } from '@/components/editorial-header';
 import { FounderProfileLink } from '@/components/founder-profile-link';
 import { Arrow } from '@/components/icons';
 import { sitePath } from '@/lib/assets';
@@ -36,5 +36,6 @@ export default function ContactPage() {
         <FounderProfileLink />
       </section>
     </main>
+    <EditorialFooter current="/contact/" />
   </div>;
 }

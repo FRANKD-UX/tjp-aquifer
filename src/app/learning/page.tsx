@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { EditorialHeader } from '@/components/editorial-header';
+import { EditorialFooter, EditorialHeader } from '@/components/editorial-header';
 import { LearningIndex } from '@/components/learning-index';
 import { articles, learningCategories, readingTime } from '@/content/learning';
 import { asset } from '@/lib/assets';
@@ -28,5 +28,6 @@ export default function LearningPage() {
             category: learningCategories[article.category].name, minutes: readingTime(article) }))} />
       </section>
     </main>
+    <EditorialFooter current="/learning/" />
   </div>;
 }

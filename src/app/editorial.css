@@ -33,7 +33,8 @@
 .learning-list h3 a:hover { color: var(--cyan); }
 .learning-list h3 svg { width: 17px; vertical-align: middle; color: var(--cyan); }
 .learning-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 28px 0 14px; }
-.learning-controls label { display: grid; min-width: min(100%, 250px); color: var(--ice); gap: 6px; font-size: 13px; font-weight: 700; }
+.learning-controls > div { display: grid; min-width: min(100%, 250px); gap: 6px; }
+.learning-controls label { color: var(--ice); font-size: 13px; font-weight: 700; }
 .learning-controls :is(input, select) { min-height: 46px; min-width: 0; padding: 8px 12px; color: var(--white); background: #102337; border: 1px solid #58788f; font: inherit; }
 .learning-count { color: var(--muted); font-size: 14px; }
 .article-hero h1 { font-size: clamp(48px, 8.2vw, 115px); max-width: 13ch; }
@@ -51,6 +52,9 @@
 .article-journey { margin-top: 35px; padding-top: 12px; border-top: 1px solid var(--line); }
 .article-journey a { color: var(--cyan); }
 .article-journey p { margin-top: 9px; font-size: 15px; }
+.editorial-footer { padding-block: 22px 48px; }
+.editorial-footer nav { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 10px; }
+.editorial-footer svg { width: 14px; color: var(--cyan); }
 @media (max-width: 700px) {
   .editorial-hero { min-height: clamp(500px, 77svh, 620px); }
   .editorial-hero h1 { font-size: clamp(46px, 12vw, 80px); }
@@ -59,3 +63,4 @@
   .editorial-hero-image { width: 100%; height: 77%; }
   .learning-hero::before, .article-hero::before { background: linear-gradient(0deg, #07111c 12%, #07111ceb 39%, #07111c45 80%, #07111cb8 100%); }
 }
+@media (max-width: 360px) { .editorial-hero h1 { font-size: 42px; } .editorial-return { font-size: 11px; } }

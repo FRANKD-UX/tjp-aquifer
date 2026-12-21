@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { EditorialHeader } from '@/components/editorial-header';
+import { EditorialFooter, EditorialHeader } from '@/components/editorial-header';
 import { Arrow } from '@/components/icons';
 import { articleJourneys, articles, learningCategories, readingTime } from '@/content/learning';
 import { asset, sitePath } from '@/lib/assets';
@@ -51,5 +51,6 @@ export default async function LearningArticle({ params }: Props) {
         </div>
       </article>
     </main>
+    <EditorialFooter current="/learning/" />
   </div>;
 }

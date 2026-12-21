@@ -20,12 +20,13 @@ createServer(async (request, response) => {
     }
     if (!pathname.startsWith(`${prefix}/`)) { response.writeHead(404).end(); return; }
     const relative = pathname.slice(prefix.length);
+    const editorial = relative.match(/^\/review\/(m7\/(?:[a-z0-9-]+\.jpg|founder-learning\.webm|review\.zip))$/);
     const startup = relative.match(/^\/review\/(m6\/(?:[a-z0-9-]+\.jpg|startup-review\.webm|performance\.json|water-business-startup-brief\.txt|review\.zip))$/);
     const water = relative.match(/^\/review\/(m5\/(?:[a-z0-9-]+\.jpg|water-review\.webm|performance\.json|review\.zip))$/);
     const purification = relative.match(/^\/review\/(m4\/(?:[a-z0-9-]+\.jpg|operating-modes\.webm|performance\.json|review\.zip))$/);
     const bottleCapture = relative.match(/^\/review\/(bottle-correction\/(?:0[1-6]-[a-z0-9-]+\.jpg|contact-sheet\.jpg|arrival-to-details\.webm|render-comparison\.json|review\.zip))$/);
     const milestone = relative.match(/^\/review\/(m3\.2\/(?:[a-z0-9-]+\.jpg|scroll-experience\.webm|(?:measurements|renderers)\.json|review\.zip))$/);
-    const capture = startup ?? water ?? purification ?? milestone ?? bottleCapture ?? relative.match(/^\/review\/((?:baseline\/)?(?:0[1-5]-[a-z-]+\.jpg|compare-[a-z-]+\.jpg|scroll-experience\.webm|(?:measurements|render-comparison)\.json|m3\.1-review\.zip))$/);
+    const capture = editorial ?? startup ?? water ?? purification ?? milestone ?? bottleCapture ?? relative.match(/^\/review\/((?:baseline\/)?(?:0[1-5]-[a-z-]+\.jpg|compare-[a-z-]+\.jpg|scroll-experience\.webm|(?:measurements|render-comparison)\.json|m3\.1-review\.zip))$/);
     const directory = capture ? review : root;
     const file = capture ? resolve(review, capture[1]) : resolve(root, `.${relative.endsWith('/') ? `${relative}index.html` : relative}`);
     if (!file.startsWith(`${directory}${sep}`)) { response.writeHead(404).end(); return; }
