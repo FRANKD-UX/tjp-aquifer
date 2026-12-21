@@ -1,7 +1,7 @@
 import { ShaderChunk, type MeshPhysicalMaterial, type Texture } from 'three';
 
 /** Replace the renderer's half-alpha white clear with the photographed set behind the canvas. */
-export function refractPlate(texture: Texture, aspect: number, portrait: boolean, zoom: { value: number }, liquid: boolean) {
+export function refractPlate(texture: Texture, aspect: number, portrait: boolean, zoom: { value: number }, liquid: boolean, studio: boolean) {
   return (shader: Parameters<MeshPhysicalMaterial['onBeforeCompile']>[0]) => {
     const plateAspect = 900 / 507;
     shader.uniforms.aquiferPlate = { value: texture };
@@ -20,7 +20,9 @@ export function refractPlate(texture: Texture, aspect: number, portrait: boolean
         `vec4 captured = textureLod(transmissionSamplerMap, fragCoord, lod);
          vec2 setCoord = aquiferAnchor + (fragCoord - aquiferAnchor) / aquiferZoom;
          vec2 coords = setCoord * aquiferCrop + (1.0 - aquiferCrop) * aquiferPosition;
-         vec3 backdrop = texture2D(aquiferPlate, coords).rgb;
+         vec3 backdrop = ${studio
+           ? 'mix(vec3(.008,.019,.033), vec3(.049,.108,.165), 1.0 - smoothstep(.05,.62,length(fragCoord - vec2(.60,.56))))'
+           : 'texture2D(aquiferPlate, coords).rgb'};
          float coverage = smoothstep(0.63, 0.99, captured.a);
          ${liquid ? `
            // A broad transmitted source behind the bottle complements the dark set plate.

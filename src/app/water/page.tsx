@@ -26,6 +26,7 @@ export default function WaterPage() {
           <Image className="water-hero-backdrop" src={asset('hero/hero-background.webp')} alt="" width={1672} height={941} priority />
           <div className="water-hero-glint" />
           <Image className="water-hero-rock" src={asset('hero/hero-rock.webp')} alt="" width={1200} height={600} />
+          <div className="water-hero-contact" />
           <Image className="water-hero-bottle" src={asset('hero/hero-bottle.webp')} alt="" width={800} height={1200} priority />
         </div>
         <div className="shell water-hero-inner">

@@ -12,12 +12,12 @@ function setPlateColorSpace(texture: Texture) {
   texture.needsUpdate = true;
 }
 
-type BottleProps = { compact: boolean; motion: RefObject<Motion> };
+type BottleProps = { compact: boolean; motion: RefObject<Motion>; onStudioSet?: boolean };
 
 const shellProgram = () => 'aquifer-shell';
 const liquidProgram = () => 'aquifer-liquid';
 
-function BottleOptics({ compact, motion }: BottleProps) {
+function BottleOptics({ compact, motion, onStudioSet = false }: BottleProps) {
   const [shell, water] = useMemo(() => {
     const segments = compact ? 56 : 88;
     return [bottleGeometry('shell', segments), bottleGeometry('water', segments)];
@@ -39,15 +39,15 @@ function BottleOptics({ compact, motion }: BottleProps) {
     <mesh geometry={water} renderOrder={1}>
       <meshPhysicalMaterial key={`water-${crop}`} color="#fbfdff" transmission={1} roughness={0.051} ior={1.333}
         thickness={0.59} attenuationColor="#a3dce9" attenuationDistance={4.1} envMapIntensity={0.73}
-        transparent depthWrite={false} customProgramCacheKey={liquidProgram}
-        onBeforeCompile={(shader) => refractPlate(plate, aspect, portrait, zoom.current, true)(shader)} />
+        transparent depthWrite={false} customProgramCacheKey={onStudioSet ? () => 'aquifer-liquid-studio' : liquidProgram}
+        onBeforeCompile={(shader) => refractPlate(plate, aspect, portrait, zoom.current, true, onStudioSet)(shader)} />
     </mesh>
     <mesh geometry={shell} renderOrder={2}>
       <meshPhysicalMaterial key={`shell-${crop}`} color="#fcfdff" transmission={1} roughness={0.103} ior={1.49}
         thickness={0.105} attenuationDistance={7} attenuationColor="#d4eff5"
         clearcoat={0.34} clearcoatRoughness={0.113} envMapIntensity={0.98}
-        transparent customProgramCacheKey={shellProgram}
-        onBeforeCompile={(shader) => refractPlate(plate, aspect, portrait, zoom.current, false)(shader)} />
+        transparent customProgramCacheKey={onStudioSet ? () => 'aquifer-shell-studio' : shellProgram}
+        onBeforeCompile={(shader) => refractPlate(plate, aspect, portrait, zoom.current, false, onStudioSet)(shader)} />
     </mesh>
   </>;
 }
@@ -116,9 +116,9 @@ function Condensation({ compact }: { compact: boolean }) {
   </instancedMesh>;
 }
 
-export function Bottle({ compact, motion }: BottleProps) {
+export function Bottle({ compact, motion, onStudioSet }: BottleProps) {
   return <group rotation-y={-0.22}>
-    <BottleOptics compact={compact} motion={motion} />
+    <BottleOptics compact={compact} motion={motion} onStudioSet={onStudioSet} />
     <BottleCap />
     <Condensation compact={compact} />
   </group>;

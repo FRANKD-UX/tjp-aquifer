@@ -1,9 +1,10 @@
 'use client';
 
-import { Component, lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { componentIds, components, stages, streams, type ComponentId } from '@/content/purification';
 import type { CameraCommand, ViewMode } from '@/experience/purification/view';
 import { ComponentFacts } from './purification-component';
+import { ModelBoundary, supportsWebGL } from './optional-webgl';
 
 const Scene = lazy(() => import('@/experience/purification/scene'));
 const modes = [['explore', 'Explore'], ['flow', 'Follow the Water'], ['exploded', 'Exploded View']] as const;
@@ -12,13 +13,6 @@ function subscribeMotion(update: () => void) {
   const media = matchMedia(reducedQuery);
   media.addEventListener('change', update);
   return () => media.removeEventListener('change', update);
-}
-
-class ModelBoundary extends Component<{ children: ReactNode; fail: () => void }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { this.props.fail(); }
-  render() { return this.state.failed ? null : this.props.children; }
 }
 
 function Diagram({ selected }: { selected: ComponentId }) {
@@ -79,12 +73,7 @@ export function PurificationExplorer() {
       setGestures(false);
       return;
     }
-    try {
-      const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-      if (!gl) { fail(); return; }
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      setGraphics('loading');
-    } catch { fail(); }
+    setGraphics(supportsWebGL() ? 'loading' : 'fallback');
   }
   const rendering = graphics === 'loading' || graphics === 'webgl';
   const camera = (action: CameraCommand['action']) => setCommand((last) => ({ action, revision: last.revision + 1 }));

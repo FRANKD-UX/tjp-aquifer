@@ -1,13 +1,14 @@
 .water-page { background: radial-gradient(ellipse 85% 28% at 87% 44%, #102c42, transparent 90%), #050c16; }
 .water-return { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ice); font-size: 13px; }
 .water-return svg, .water-footer svg { color: var(--cyan); width: 14px; }
-.water-hero { --bottle-height: clamp(410px, 73svh, 825px); position: relative; isolation: isolate; overflow: hidden; min-height: max(680px, 94svh); background: #040b15; }
+.water-hero { --bottle-height: clamp(410px, 73svh, 825px); --bottle-seat: 86%; position: relative; isolation: isolate; overflow: hidden; min-height: max(680px, 94svh); background: #040b15; }
 .water-hero-set { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .water-hero-set::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #040b15 4%, #040b15e6 28%, #040b1500 60%), linear-gradient(0deg, #050c16 1%, #050c1600 24%, #050c1600 76%, #050c1680); }
 .water-hero-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% center; filter: brightness(.8) saturate(.86); }
-.water-hero-rock, .water-hero-bottle { position: absolute; left: 74%; bottom: 9%; transform: translateX(-50%); max-width: none; }
-.water-hero-rock { width: min(58vw, 930px); height: auto; bottom: 1.8%; }
-.water-hero-bottle { height: var(--bottle-height); width: auto; bottom: 10%; filter: brightness(.91); }
+.water-hero-rock, .water-hero-bottle, .water-hero-contact { position: absolute; left: 74%; top: var(--bottle-seat); max-width: none; }
+.water-hero-rock { width: min(55vw, 930px); height: auto; transform: translate(-50%, -46%); }
+.water-hero-bottle { height: var(--bottle-height); width: auto; transform: translate(-50%, -96.9%); filter: brightness(.91); }
+.water-hero-contact { width: calc(var(--bottle-height) * .36); height: calc(var(--bottle-height) * .045); transform: translate(-50%, -50%); background: radial-gradient(ellipse, #020710cc, transparent 72%); }
 .water-hero-glint { position: absolute; inset: 14% 0 6% 40%; background: radial-gradient(ellipse at 70% 58%, #389dca52, transparent 64%); animation: water-glint 10s ease-in-out infinite alternate; }
 @keyframes water-glint { to { transform: translate(-4%, 3%) scale(1.1); opacity: .58; } }
 .water-hero-inner { display: flex; align-items: center; position: relative; min-height: inherit; padding-block: calc(var(--header) + 32px) 104px; }
@@ -20,13 +21,20 @@
 .water-lead a { color: var(--ice); text-decoration: underline; text-underline-offset: 3px; }
 .bottle-study { display: grid; grid-template-columns: minmax(0, 1fr) minmax(248px, 32%); margin-top: 28px; border: 1px solid var(--line); background: #081524; }
 .bottle-study-viewport { position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden; min-height: clamp(440px, 42vw, 655px); background: radial-gradient(ellipse at 60% 44%, #1a4260, #0b2337 52%, #071521 80%); }
-.bottle-study-photo { position: absolute; height: 87%; width: auto; max-width: none; left: 50%; top: 50%; transform: translate(-50%, -50%); filter: brightness(.83); transition: transform .42s ease; }
-.bottle-study[data-detail='shoulder'] .bottle-study-photo { transform: translate(-50%, 23%) scale(2.15); }
-.bottle-study[data-detail='waterline'] .bottle-study-photo { transform: translate(-50%, -2%) scale(1.9); }
+.bottle-study-photo { position: absolute; height: 87%; width: auto; max-width: none; left: 50%; top: 50%; transform-origin: center var(--photo-crop); transform: translate(-50%, calc(-1 * var(--photo-crop))) scale(var(--photo-zoom)); filter: brightness(.83); transition: transform .36s ease; user-select: none; pointer-events: none; }
+.bottle-study-canvas { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.bottle-study[data-renderer='webgl'] .bottle-study-canvas { opacity: 1; }
+.bottle-study[data-renderer='webgl'] .bottle-study-photo { visibility: hidden; }
+.bottle-study[data-renderer='webgl'] .bottle-study-viewport { touch-action: pan-y pinch-zoom; cursor: grab; }
+.bottle-study[data-renderer='webgl'] .bottle-study-viewport:active { cursor: grabbing; }
 .bottle-study-panel { padding: clamp(18px, 2.8vw, 40px); border-left: 1px solid var(--line); }
 .water-switches { display: flex; flex-wrap: wrap; gap: 6px; }
 .water-switches button { min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); color: var(--ice); background: #0a1a2a; font-size: 12px; font-weight: 750; }
 .water-switches button[aria-pressed='true'] { color: var(--cyan); border-color: #63d8ff99; background: #123044; }
+.water-switches button:disabled, .bottle-study button[aria-disabled='true'] { color: var(--muted); cursor: default; }
+.bottle-study-tools { display: grid; gap: 12px; justify-items: start; margin-block: 22px 10px; }
+.bottle-study-tools p { margin: 0; }
+.bottle-study-tools p:empty { display: none; }
 .bottle-study-panel h3 { margin: 30px 0 9px; font-size: clamp(29px, 3vw, 46px); line-height: 1; }
 .bottle-study-panel p, .water-notes p { color: var(--muted); line-height: 1.7; font-size: 14px; }
 .water-editorial { display: grid; grid-template-columns: 1.03fr .97fr; gap: clamp(24px, 5vw, 80px); align-items: start; }
@@ -38,19 +46,18 @@
 @media (min-width: 701px) and (max-width: 1050px) {
   .water-hero { --bottle-height: clamp(460px, 64svh, 650px); min-height: max(685px, 83svh); }
   .water-hero h1 { font-size: clamp(60px, 8.15vw, 88px); }
-  .water-hero-bottle, .water-hero-rock { left: 77%; }
+  .water-hero-bottle, .water-hero-rock, .water-hero-contact { left: 77%; }
   .bottle-study { grid-template-columns: minmax(0, 1fr) minmax(244px, 37%); }
 }
 @media (max-width: 700px) {
-  .water-hero { --bottle-height: clamp(328px, 48svh, 470px); min-height: max(760px, 100svh); }
+  .water-hero { --bottle-height: clamp(328px, 48svh, 470px); --bottle-seat: 92.8%; min-height: max(760px, 100svh); }
   .water-hero-inner { align-items: flex-start; padding-block: calc(var(--header) + 39px) 23px; }
   .water-hero-copy { max-width: none; }
   .water-hero h1 { font-size: clamp(53px, 13vw, 85px); }
   .water-hero-set::after { background: linear-gradient(180deg, #040b15 4%, #040b15e0 30%, transparent 59%, transparent 85%, #050c16); }
   .water-hero-backdrop { object-position: 65% center; }
-  .water-hero-rock, .water-hero-bottle { left: 50%; }
-  .water-hero-bottle { bottom: 5%; }
-  .water-hero-rock { width: min(116vw, 610px); bottom: -2%; }
+  .water-hero-rock, .water-hero-bottle, .water-hero-contact { left: 50%; }
+  .water-hero-rock { width: min(116vw, 610px); }
   .water-hero-caption { bottom: 7px; }
   .bottle-study, .water-editorial { grid-template-columns: 1fr; }
   .bottle-study-viewport { min-height: min(420px, 93vw); }
