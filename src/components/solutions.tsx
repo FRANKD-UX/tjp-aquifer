@@ -24,6 +24,7 @@ export function Solutions() {
           <h3>{item.title}</h3>
           <p>{item.body}</p>
           {item.id === 'water' && <a href={sitePath('/water/')} className="text-link">Explore water products and supply <Arrow /></a>}
+          {item.id === 'startup' && <a href={sitePath('/startup/')} className="text-link">Open the Water Business Startup Studio <Arrow /></a>}
         </div>
       </article>)}
     </div>

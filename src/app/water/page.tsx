@@ -77,6 +77,7 @@ export default function WaterPage() {
         <a className="text-link" href={sitePath('/purification/')}>Purification Explorer <Arrow /></a>
         <a className="text-link" href={sitePath('/purification/#consultation')}>Water treatment consultation <Arrow /></a>
         <a className="text-link" href={sitePath('/#startup')}>Business Startup chapter <Arrow /></a>
+        <a className="text-link" href={sitePath('/startup/')}>Water Business Startup Studio <Arrow /></a>
         <a className="text-link" href={sitePath('/')}>Back to The Fluid Experience <Arrow /></a>
       </nav>
     </footer>
