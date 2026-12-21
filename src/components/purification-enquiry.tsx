@@ -1,16 +1,15 @@
 'use client';
 
-import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useEnquiryReady, useLocalEnquiryCopy } from './local-enquiry';
 
 const interests = ['Water treatment equipment', 'Installation', 'Maintenance', 'Commercial water treatment', 'Starting a water business'];
 const sources = ['Municipal supply', 'Borehole or well', 'Surface water', 'Other or not yet known'];
-const subscribe = () => () => {};
 
 export function PurificationEnquiry() {
   const [summary, setSummary] = useState('');
-  const [status, setStatus] = useState('');
-  const summaryField = useRef<HTMLTextAreaElement>(null);
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const ready = useEnquiryReady();
+  const { field, copy, copyStatus, clearCopyStatus } = useLocalEnquiryCopy(summary);
 
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,22 +21,11 @@ export function PurificationEnquiry() {
     const notes = read('notes');
     const details = [`Interest: ${interest}`, location && `Location: ${location}`, source && `Water source: ${source}`].filter(Boolean);
     setSummary(['Water treatment enquiry', ...details, '', 'What I need:', notes].join('\n'));
-    setStatus('Summary ready to copy. Nothing has been sent.');
-  }
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(summary);
-      setStatus('Copied to clipboard. Nothing has been sent.');
-    } catch {
-      summaryField.current?.focus();
-      summaryField.current?.select();
-      setStatus('Clipboard access is unavailable. The summary is selected for manual copying.');
-    }
+    clearCopyStatus();
   }
 
   return <div className="ro-enquiry">
-    <form onSubmit={prepare} onChange={() => { if (summary) { setSummary(''); setStatus(''); } }}>
+    <form onSubmit={prepare} onChange={() => { if (summary) { setSummary(''); clearCopyStatus(); } }}>
       <fieldset disabled={!ready}>
         <div className="ro-enquiry-fields">
           <label>What are you interested in?
@@ -60,9 +48,9 @@ export function PurificationEnquiry() {
       </fieldset>
     </form>
     {summary && <div className="ro-enquiry-summary">
-      <label>Enquiry summary<textarea ref={summaryField} rows={7} readOnly value={summary} /></label>
+      <label>Enquiry summary<textarea ref={field} rows={7} readOnly value={summary} /></label>
       <button className="button button-secondary" type="button" onClick={copy}>Copy summary</button>
     </div>}
-    <p className="ro-enquiry-status" role="status">{status}</p>
+    <p className="ro-enquiry-status" role="status">{copyStatus || (summary ? 'Summary ready to copy. Nothing has been sent.' : '')}</p>
   </div>;
 }

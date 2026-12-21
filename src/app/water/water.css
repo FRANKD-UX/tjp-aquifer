@@ -56,6 +56,9 @@
 .supply-brief p { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .supply-brief p.supply-status { color: var(--cyan); }
 .supply-brief p:empty { margin: 0; }
+.supply-brief .button { margin-top: 12px; }
+.supply-brief .button:disabled { color: var(--muted); cursor: default; }
+.supply-brief .supply-channel { margin: 16px 0 0; font-size: 12px; }
 .water-footer { padding-block: 34px 54px; }
 @media (min-width: 701px) and (max-width: 1050px) {
   .water-hero { --bottle-height: clamp(460px, 64svh, 650px); min-height: max(685px, 83svh); }

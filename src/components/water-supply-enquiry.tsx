@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useEnquiryReady, useLocalEnquiryCopy } from './local-enquiry';
 
 const categories = ['Personal consumption', 'Retail and wholesale', 'Corporate supply', 'Events', 'Hospitality', 'Distribution', 'Custom requirements'];
-const subscribe = () => () => {};
 
 export function WaterSupplyEnquiry() {
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const ready = useEnquiryReady();
   const [summary, setSummary] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
+  const { field, copy, copyStatus, clearCopyStatus } = useLocalEnquiryCopy(summary);
 
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,6 +24,7 @@ export function WaterSupplyEnquiry() {
       format('Requested date', 'date'), format('Additional requirements', 'notes'),
     ].join('\n'));
     setStale(false);
+    clearCopyStatus();
   }
 
   return <div className="supply-studio">
@@ -53,10 +55,13 @@ export function WaterSupplyEnquiry() {
     <section className="supply-brief" aria-labelledby="supply-brief-title">
       <h3 id="supply-brief-title">Your enquiry brief</h3>
       <p>{summary === null ? 'Choose a category and fill in what you know. Your editable draft will appear here.' : 'Review and edit the text. Rebuilding replaces your edits with the current form details.'}</p>
-      <p className="supply-status" role="status">{stale ? 'Form details changed. Rebuild to include those changes, or keep editing this draft.' : summary !== null ? 'Draft ready. Nothing has been sent.' : ''}</p>
+      {stale && <p>Form details changed. Rebuild to include those changes, or keep editing this draft.</p>}
+      <p className="supply-status" role="status">{copyStatus || (summary !== null ? 'Draft ready. Nothing has been sent.' : '')}</p>
       {summary !== null && <label>Supply enquiry summary
-        <textarea value={summary} rows={11} maxLength={2600} onChange={(event) => setSummary(event.currentTarget.value)} />
+        <textarea ref={field} value={summary} rows={11} maxLength={2600} onChange={(event) => { setSummary(event.currentTarget.value); clearCopyStatus(); }} />
       </label>}
+      {summary !== null && <button className="button button-secondary" type="button" disabled={!summary.trim()} onClick={copy}>Copy summary</button>}
+      <p className="supply-channel">This draft stays on this page until you copy it. No verified email or WhatsApp channel is available for sending it here.</p>
     </section>
   </div>;
 }
