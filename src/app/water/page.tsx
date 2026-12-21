@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Arrow, Mark } from '@/components/icons';
 import { WaterBottleStudy } from '@/components/water-bottle-study';
+import { WaterSupplyEnquiry } from '@/components/water-supply-enquiry';
 import { waterSource } from '@/content/water';
 import { asset, sitePath } from '@/lib/assets';
 import './water.css';
@@ -66,7 +67,8 @@ export default function WaterPage() {
       <section className="shell water-section" id="supply-enquiry" aria-labelledby="supply-enquiry-title">
         <div className="chapter-rule"><span>03 / THE BRIEF</span><span>PERSONAL &amp; BULK ENQUIRIES</span></div>
         <h2 id="supply-enquiry-title">Plan your supply.</h2>
-        <p className="water-lead">Prepare an enquiry for personal use, an event or a recurring supply need. Leave sizes, packs and quantities open if you are still deciding.</p>
+        <p className="water-lead">Prepare an enquiry for personal use, an event or a recurring supply need. Only the category is required; leave specifications open if you are still deciding.</p>
+        <WaterSupplyEnquiry />
       </section>
     </main>
     <footer className="shell water-footer"><a className="text-link" href={sitePath('/')}>Back to The Fluid Experience <Arrow /></a></footer>

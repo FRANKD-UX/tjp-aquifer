@@ -42,12 +42,27 @@
 .water-notes details { border-top: 1px solid var(--line); }
 .water-notes summary { min-height: 54px; padding-block: 15px; cursor: pointer; color: var(--ice); font-weight: 740; }
 .water-notes p { margin: 0 0 18px; }
+.supply-studio { display: grid; grid-template-columns: 1.32fr 1fr; margin-top: 27px; border: 1px solid var(--line); background: #081524; }
+.supply-studio form, .supply-brief { padding: clamp(17px, 2.8vw, 38px); min-width: 0; }
+.supply-studio fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+.supply-studio legend, .supply-brief h3 { color: var(--ice); font-weight: 780; font-size: clamp(22px, 2.7vw, 40px); letter-spacing: -.055em; margin-bottom: 16px; padding: 0; }
+.supply-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-bottom: 20px; }
+.supply-studio label { display: grid; align-content: start; gap: 6px; color: var(--ice); font-size: 13px; font-weight: 740; min-width: 0; }
+.supply-notes { grid-column: 1 / -1; }
+.supply-studio :is(input, select, textarea) { color: var(--white); background: #102337; border: 1px solid #547189; width: 100%; min-width: 0; min-height: 45px; padding: 9px; border-radius: 0; font: inherit; font-weight: 500; }
+.supply-studio :is(input, textarea)::placeholder { color: var(--muted); }
+.supply-studio textarea { line-height: 1.55; resize: vertical; }
+.supply-brief { border-left: 1px solid var(--line); background: radial-gradient(ellipse at 60% 0, #102a40, #091726 70%); }
+.supply-brief p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.supply-brief p.supply-status { color: var(--cyan); }
+.supply-brief p:empty { margin: 0; }
 .water-footer { padding-block: 34px 54px; }
 @media (min-width: 701px) and (max-width: 1050px) {
   .water-hero { --bottle-height: clamp(460px, 64svh, 650px); min-height: max(685px, 83svh); }
   .water-hero h1 { font-size: clamp(60px, 8.15vw, 88px); }
   .water-hero-bottle, .water-hero-rock, .water-hero-contact { left: 77%; }
   .bottle-study { grid-template-columns: minmax(0, 1fr) minmax(244px, 37%); }
+  .supply-studio { grid-template-columns: 1.22fr 1fr; }
 }
 @media (max-width: 700px) {
   .water-hero { --bottle-height: clamp(328px, 48svh, 470px); --bottle-seat: 92.8%; min-height: max(760px, 100svh); }
@@ -59,8 +74,10 @@
   .water-hero-rock, .water-hero-bottle, .water-hero-contact { left: 50%; }
   .water-hero-rock { width: min(116vw, 610px); }
   .water-hero-caption { bottom: 7px; }
-  .bottle-study, .water-editorial { grid-template-columns: 1fr; }
+  .bottle-study, .water-editorial, .supply-studio { grid-template-columns: 1fr; }
   .bottle-study-viewport { min-height: min(420px, 93vw); }
   .bottle-study-panel { border-left: 0; border-top: 1px solid var(--line); }
   .water-notes { margin-top: 0; }
+  .supply-brief { border-left: none; border-top: 1px solid var(--line); }
 }
+@media (max-width: 460px) { .supply-fields { grid-template-columns: 1fr; } }
