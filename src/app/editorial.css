@@ -6,6 +6,9 @@
 .editorial-hero h1 { font-size: clamp(61px, 9vw, 145px); line-height: .92; }
 .editorial-deck { color: var(--ice); max-width: 59ch; font-size: clamp(15px, 1.75vw, 21px); line-height: 1.65; margin-bottom: 16px; }
 .about-hero { background: radial-gradient(ellipse at 82% 23%, #23373e, #0c1a28 42%, #08111c 77%); }
+.contact-hero { background: radial-gradient(ellipse at 76% 35%, #193246, #091421 65%); min-height: clamp(470px, 62svh, 665px); }
+.editorial-social svg { flex: none; color: var(--cyan); }
+.contact-page .learning-list .text-link { margin-top: 8px; }
 .about-hero::before { content: ''; position: absolute; inset: 0 0 0 47%; z-index: -1; opacity: .68;
   background: repeating-radial-gradient(ellipse at 90% 98%, transparent 0 30px, #a2bfbd33 31px, transparent 33px 62px);
   mask-image: linear-gradient(122deg, transparent, #000 44%, #000 96%); }

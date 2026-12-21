@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { EditorialHeader } from '@/components/editorial-header';
+import { FounderProfileLink } from '@/components/founder-profile-link';
 import { Arrow } from '@/components/icons';
 import { waterSource } from '@/content/water';
 import { asset, sitePath } from '@/lib/assets';
@@ -39,6 +40,7 @@ export default function AboutPage() {
         <h2 id="media-title">In the press.</h2>
         <a className="text-link" href={waterSource}>Vutivi: Water entrepreneur restoring dignity through local innovation <Arrow /></a>
         <p>Reported by Mpho Maduana, 10 September 2026.</p>
+        <FounderProfileLink />
       </section>
     </main>
   </div>;

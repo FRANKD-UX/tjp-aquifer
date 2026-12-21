@@ -41,7 +41,8 @@ export function Footer() {
           <a className="text-link" href={sitePath('/about/')}>Meet the people behind the water <Arrow /></a></div>
         <div id="contact" tabIndex={-1}><h2>Contact</h2>{company.contactHref
           ? <a className="text-link" href={company.contactHref}>Contact TJP Aquifer <Arrow /></a>
-          : <p>Contact details will be added once confirmed.</p>}</div>
+          : <p>No direct business contact has been verified. You can still prepare a brief to copy and keep.</p>}
+          <a className="text-link" href={sitePath('/contact/')}>Contact and local enquiries <Arrow /></a></div>
       </div>
       <div className="footer-end"><Wordmark /><span className="folio-label">FRANKD-UX / WEBSITE 007</span></div>
     </div>

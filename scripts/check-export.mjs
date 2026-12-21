@@ -7,7 +7,7 @@ const references = new Set();
 let anchorCount = 0;
 const routes = (await readdir('out', { recursive: true })).filter((file) => /(?:^|\/)index\.html$/.test(file))
   .map((file) => `/${file.slice(0, -'index.html'.length)}`).filter((route) => route !== '/404/' && route !== '/_not-found/');
-for (const required of ['/', '/purification/', '/water/', '/startup/', '/about/', '/learning/']) {
+for (const required of ['/', '/purification/', '/water/', '/startup/', '/about/', '/learning/', '/contact/']) {
   assert(routes.includes(required), `Missing export route: ${required}`);
 }
 for (const route of routes) {
