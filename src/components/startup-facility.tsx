@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, Suspense, useCallback, useId, useMemo, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { facilityLayout, facilityZones, type ZoneId } from '@/content/startup-facility';
 import { businessModels, type BusinessModel } from '@/content/startup';
 import type { FacilityCamera } from '@/experience/startup/facility-scene';
@@ -47,10 +47,21 @@ export function StartupFacility({ model }: { model: BusinessModel }) {
   const [graphics, setGraphics] = useState<'plan' | 'loading' | 'webgl' | 'fallback'>('plan');
   const [gestures, setGestures] = useState(false);
   const [flow, setFlow] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
   const [cameraAction, setCameraAction] = useState<FacilityCamera>({ action: 'reset', count: 0 });
   const reduced = useSyncExternalStore(subscribe, () => matchMedia(motion).matches, () => true);
   const selected = layout.some(({ id }) => id === choice) ? choice : layout[0].id;
   const live = graphics === 'webgl';
+  useEffect(() => {
+    if (!live || !viewport.current) return;
+    let inView = false;
+    const update = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); });
+    observer.observe(viewport.current);
+    document.addEventListener('visibilitychange', update);
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', update); };
+  }, [live]);
   const ready = useCallback(() => setGraphics((state) => state === 'loading' ? 'webgl' : state), []);
   const fail = useCallback(() => { setGestures(false); setGraphics('fallback'); }, []);
   const camera = (action: FacilityCamera['action']) => setCameraAction((last) => ({ action, count: last.count + 1 }));
@@ -62,11 +73,11 @@ export function StartupFacility({ model }: { model: BusinessModel }) {
     <p className="startup-lead">A conceptual {businessModels[model].name.toLowerCase()} layout. The arrangement and flow are illustrative, with no construction dimensions or compliance approval.</p>
     <div className="studio-explorer">
       <div>
-        <div className="studio-viewport">
+        <div className="studio-viewport" ref={viewport}>
           {!live && <FloorPlan layout={layout} active={selected} flow={flow} />}
           {(graphics === 'loading' || live) && <div className="studio-canvas" data-live={live} data-gestures={gestures} aria-hidden="true">
             <ModelBoundary fail={fail}><Suspense fallback={null}>
-              <Scene layout={layout} selected={selected} select={select} flow={flow} reduced={reduced} gestures={gestures}
+              <Scene layout={layout} selected={selected} select={select} flow={flow} reduced={reduced || !visible} gestures={gestures}
                 cameraAction={cameraAction} ready={ready} fail={fail} />
             </Suspense></ModelBoundary>
           </div>}

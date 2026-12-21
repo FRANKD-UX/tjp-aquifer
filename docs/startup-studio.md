@@ -27,3 +27,7 @@ Financial inputs start blank. Blank fields count as zero once a scenario has inp
 | M6.4 | Three independent scenarios, documented formulas with verified edge cases and calculator demonstration. |
 | M6.5 | Ten actionable checks and authority references; explicitly no approval. |
 | M6.6 | Editable brief with calculations and outstanding work; copy, print, local download and reset; full production verification at candidate SHA. |
+
+## Reproducing verification and review evidence
+
+Run `npm run lint`, `npm run typecheck`, `npm run test:finance`, `NEXT_PUBLIC_BASE_PATH=/tjp-aquifer npm run build`, `NEXT_PUBLIC_BASE_PATH=/tjp-aquifer npm run check:export`, and `npm test`. Start `npm run preview`, then run `node scripts/review-startup.mjs <local-homepage-url>`. It uses installed headed Chrome to record the facility, scenario comparison, and brief export; it also measures local LCP, additional gzip script payload, click-to-first-model-frame time and frame intervals during the process trace. Use `REVIEW_MODE=capture` or `REVIEW_MODE=performance` to repeat either part. The sample figures in the exported review brief are demonstration inputs, not market prices. All media and metrics stay in `review/m6/`, outside the static export. Portrait measurements are browser emulation on the native workstation GPU, not physical-phone benchmarks.

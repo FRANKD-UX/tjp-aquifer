@@ -4,16 +4,19 @@ import { useState } from 'react';
 import { calculateFinance, financeDisplay, financeFields, financeGroups, financeMetrics, readAssumption, scenarios,
   type FinanceField, type Scenario, type ScenarioInputs } from '@/lib/startup-finance';
 
-type Props = { unit: string; inputs: ScenarioInputs; change: (scenario: Scenario, field: FinanceField, value: string) => void };
+type Props = { unit: string; unitExample: string; changeUnit: (value: string) => void;
+  inputs: ScenarioInputs; change: (scenario: Scenario, field: FinanceField, value: string) => void };
 
-export function StartupFinance({ unit, inputs, change }: Props) {
+export function StartupFinance({ unit, unitExample, changeUnit, inputs, change }: Props) {
   const [active, setActive] = useState<Scenario>('Base');
   const projected = scenarios.map((scenario) => financeDisplay(calculateFinance(inputs[scenario])));
   return <section id="startup-finance" className="studio-part" aria-labelledby="startup-finance-title">
     <p className="studio-kicker">03 / THE NUMBERS</p>
     <h3 id="startup-finance-title">Test the numbers.</h3>
-    <p className="startup-lead">Enter your own ZAR estimates. Define one unit first—for example, {unit}—and use that same unit for price, variable cost and sales volume.</p>
+    <p className="startup-lead">Enter your own ZAR estimates. Define one unit first—for example, {unitExample}—and use it for price, variable cost and volume in all three scenarios.</p>
     <div className="studio-finance">
+      <div className="studio-sale-unit"><label htmlFor="startup-sale-unit">Sale unit (optional)</label>
+        <input id="startup-sale-unit" maxLength={70} value={unit} onChange={(event) => changeUnit(event.currentTarget.value)} /></div>
       <fieldset className="studio-model-options studio-scenarios">
         <legend>Scenario to edit</legend>
         {scenarios.map((scenario) => <label key={scenario}>
