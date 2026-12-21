@@ -18,6 +18,16 @@ export const runs: PipeRun[] = [
   { id: 'reject-out', component: 'concentrate', stream: 'reject', stage: 5, route: [[2.66, .74, .98], [2.66, .84, 1.53], [3.76, .84, 1.53]] },
 ];
 
+// These paths are shown on the visible side of equipment; they explain direction, not velocity.
+export const flowRuns = [...runs, ...([
+  { id: 'through-carbon', component: 'carbon', stream: 'feed', stage: 1, route: [[-3.53, 2.69, .55], [-3.27, 2.69, .98], [-3.27, .52, .98]] },
+  { id: 'through-filter', component: 'sediment', stream: 'treated', stage: 2, route: [[-2.17, 1.88, .98], [-1.97, 1.81, 1.24], [-1.97, 1.09, 1.24], [-1.74, 1.09, 1.24], [-1.74, 1.81, 1.24], [-1.53, 1.88, .98]] },
+  { id: 'first-vessel', component: 'membrane', stream: 'treated', stage: 4, route: [[-1.41, 2.44, .06], [-1.02, 2.55, .475], [2.25, 2.55, .475], [2.52, 2.44, .06]] },
+  { id: 'second-vessel', component: 'membrane', stream: 'reject', stage: 4, route: [[-1.41, 1.67, .06], [-1.02, 1.78, .475], [2.25, 1.78, .475], [2.52, 1.67, .06]] },
+  { id: 'through-product-meter', component: 'meters', stream: 'product', stage: 5, route: [[1.95, 1.33, .98], [1.95, 1.21, 1.09], [1.95, .83, 1.09], [1.95, .74, .98]] },
+  { id: 'through-reject-meter', component: 'meters', stream: 'reject', stage: 5, route: [[2.66, 1.33, .98], [2.66, 1.21, 1.09], [2.66, .83, 1.09], [2.66, .74, .98]] },
+] satisfies PipeRun[])];
+
 export function pipeCurve(route: Point[]) {
   const points = route.map((point) => new Vector3(...point));
   const curve = new CurvePath<Vector3>();

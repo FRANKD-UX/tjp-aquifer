@@ -13,12 +13,26 @@
 .purification-lead { max-width: 64ch; color: var(--muted); line-height: 1.65; }
 .ro-explorer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, 27%); gap: 1px; margin-top: 26px; border: 1px solid var(--line); background: var(--line); }
 .ro-viewer, .ro-panel { min-width: 0; background: #081423; }
+.ro-modes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px; background: #07101e; padding: 6px; }
+.ro-modes button { border: 0; min-height: 44px; padding: 0 clamp(10px, 2.2vw, 26px); background: transparent; color: var(--muted); font-size: 13px; font-weight: 760; }
+.ro-modes button[aria-pressed='true'] { color: var(--ice); background: #122d43; box-shadow: inset 0 -2px var(--cyan); }
 .ro-viewport { position: relative; display: grid; place-items: center; isolation: isolate; min-height: clamp(420px, 42vw, 650px); overflow: hidden; background: radial-gradient(ellipse at 56% 58%, #183b54, #0b1c2e 56%, #081321 85%); }
 .ro-canvas { position: absolute; inset: 0; opacity: 0; }
 .ro-canvas[data-ready='true'] { opacity: 1; }
 .ro-canvas canvas { display: block; }
+.ro-canvas[data-gestures='false'] :is(div, canvas) { touch-action: pan-y pinch-zoom !important; }
+.ro-assembly-label { display: block; width: max-content; padding: 4px 7px; color: var(--ice); background: #071726ed; border-bottom: 1px solid var(--cyan); font-size: 11px; font-weight: 700; }
 .ro-viewer-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; min-height: 64px; border-top: 1px solid var(--line); }
+.ro-viewer-controls button[aria-pressed='true'] { border-color: var(--cyan); color: var(--cyan); }
+.ro-explorer button:is(:disabled, [aria-disabled='true']) { color: var(--muted); background: #091624; cursor: default; }
 .ro-viewer-controls [role='status'] { color: var(--muted); font-size: 13px; }
+.ro-control-tip { padding: 0 12px 12px; color: var(--muted); font-size: 13px; margin: 0; }
+.ro-legend { display: flex; flex-wrap: wrap; gap: 9px 19px; padding: 0 12px 14px; margin: 0; list-style: none; }
+.ro-legend li { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.ro-legend i { width: 17px; height: 3px; }
+.ro-mode-panel { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.ro-panel .ro-mode-panel h3 { font-size: clamp(23px, 2vw, 31px); margin-top: 6px; }
+.ro-step-controls { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
 .ro-diagram { margin: 0; padding: clamp(12px, 3vw, 36px); width: min(100%, 840px); }
 .ro-diagram figcaption { color: var(--ice); font-weight: 750; font-size: 17px; margin-bottom: 18px; }
 .ro-diagram :is(ol, ul) { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -57,4 +71,5 @@
   .ro-diagram ol { grid-template-columns: 1fr; }
   .ro-diagram li { padding: 7px; }
   .ro-viewport { min-height: 365px; }
+  .ro-assembly-label { font-size: 9px; padding: 3px 5px; }
 }

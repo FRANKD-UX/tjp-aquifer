@@ -1,7 +1,8 @@
-import { createContext, useContext, type ReactNode } from 'react';
-import type { ThreeEvent } from '@react-three/fiber';
-import { Quaternion, Vector3 } from 'three';
-import type { ComponentId } from '@/content/purification';
+import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
+import { MathUtils, Quaternion, Vector3, type Group } from 'three';
+import { components, type ComponentId } from '@/content/purification';
 import { pipeCurve, runs, type Point } from './layout';
 
 const highlight = createContext(false);
@@ -158,13 +159,45 @@ function Control() {
   </group>;
 }
 
-export function Equipment({ selected, onSelect }: { selected: ComponentId; onSelect: (id: ComponentId) => void }) {
-  const part = (id: ComponentId, children: ReactNode) => <highlight.Provider value={selected === id}>
-    <group name={id} onClick={(event: ThreeEvent<MouseEvent>) => {
+const assembly: Record<ComponentId, { displacement: Point; label?: Point }> = {
+  inlet: { displacement: [-.62, 0, .14] }, carbon: { displacement: [-.62, 0, .14], label: [-3.27, 2.92, .55] },
+  sediment: { displacement: [-.17, 0, .88], label: [-1.9, 1.68, 1.15] }, pump: { displacement: [0, 0, 1.25], label: [-.42, .93, 1.24] },
+  membrane: { displacement: [.13, .56, .27], label: [1.05, 2.85, .23] }, frame: { displacement: [0, 0, -.32] },
+  gauges: { displacement: [0, 0, .54] }, meters: { displacement: [.29, 0, .77], label: [2.33, 1.40, 1.06] },
+  pipes: { displacement: [0, 0, -.12] }, product: { displacement: [.34, 0, .14] }, concentrate: { displacement: [.58, 0, .34] },
+  control: { displacement: [-.34, .56, -.09], label: [-.82, 3.28, -.28] },
+};
+
+function AssemblyPart({ id, selected, onSelect, separated, reduced, children }: {
+  id: ComponentId; selected: ComponentId; onSelect: (id: ComponentId) => void; separated: boolean; reduced: boolean; children: ReactNode;
+}) {
+  const part = useRef<Group>(null);
+  const { displacement, label } = assembly[id];
+  const target = useMemo(() => new Vector3(...displacement).multiplyScalar(separated ? 1 : 0), [displacement, separated]);
+  useFrame(({ invalidate }, delta) => {
+    const position = part.current?.position;
+    if (!position || position.equals(target)) return;
+    if (reduced || position.distanceToSquared(target) < .00004) position.copy(target);
+    else { position.lerp(target, 1 - Math.exp(-Math.min(delta, .05) * 6)); invalidate(); }
+  });
+  return <highlight.Provider value={selected === id}>
+    <group name={id} ref={part} onClick={(event: ThreeEvent<MouseEvent>) => {
       event.stopPropagation();
       if (event.delta < 5) onSelect(id);
-    }}>{children}</group>
+    }}>
+      {children}
+      {separated && label && <Html position={label} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+        <span className="ro-assembly-label">{components[id][0]}</span>
+      </Html>}
+    </group>
   </highlight.Provider>;
+}
+
+export function Equipment({ selected, onSelect, separated, reduced }: {
+  selected: ComponentId; onSelect: (id: ComponentId) => void; separated: boolean; reduced: boolean;
+}) {
+  const part = (id: ComponentId, children: ReactNode) => <AssemblyPart id={id} selected={selected} onSelect={onSelect}
+    separated={separated} reduced={reduced}>{children}</AssemblyPart>;
 
   return <>
     {part('frame', <Frame />)}{part('carbon', <Carbon />)}{part('sediment', <Sediment />)}
