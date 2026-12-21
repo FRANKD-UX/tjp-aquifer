@@ -16,6 +16,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:finance
       - run: npm run build
       - run: npm run check:export
       - run: npx playwright install --with-deps chromium

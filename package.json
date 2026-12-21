@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "check:export": "node scripts/check-export.mjs",
     "preview": "node scripts/preview.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:finance": "node --experimental-strip-types --test tests/startup-finance.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",

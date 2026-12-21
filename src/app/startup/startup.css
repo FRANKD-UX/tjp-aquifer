@@ -57,6 +57,26 @@
 .studio-zone-panel button span { display: grid; min-width: 19px; height: 19px; place-items: center; border: 1px solid #6197b0; border-radius: 50%; font-size: 10px; }
 .studio-zone-panel h4 { font-size: 21px; line-height: 1.1; letter-spacing: -.04em; margin: 19px 0 6px; }
 .studio-zone-panel > p:last-child { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 0; }
+.studio-finance { margin-top: 23px; padding: clamp(13px, 3vw, 34px); border: 1px solid var(--line); background: #081523; }
+.studio-scenarios { margin-top: 0; max-width: 400px; grid-template-columns: repeat(3, 1fr); }
+.studio-finance-note, .studio-formulas :is(ul, p) { color: var(--muted); font-size: 14px; line-height: 1.65; }
+.studio-finance-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 14px; }
+.studio-finance-fields fieldset { min-width: 0; margin: 0; padding: 13px; border: 1px solid #42627a; }
+.studio-finance-fields legend { padding: 0 5px; color: var(--ice); font-size: 14px; font-weight: 760; }
+.studio-finance-fields fieldset > div + div { margin-top: 11px; }
+.studio-finance label:not(.studio-model-options label) { display: block; color: var(--ice); font-size: 13px; margin-bottom: 5px; }
+.studio-finance label span { color: var(--muted); }
+.studio-finance-fields input { min-height: 43px; width: 100%; min-width: 0; padding: 8px; border: 1px solid #5b7a90; background: #0f2638; color: var(--white); font: inherit; }
+.studio-finance-fields input[aria-invalid='true'] { border-color: #ffc4aa; }
+.studio-error { color: #ffc4aa; font-size: 12px; margin: 5px 0 0; }
+.studio-results { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: clamp(11px, 1.3vw, 14px); color: var(--ice); }
+.studio-results caption { text-align: left; font-size: 21px; font-weight: 760; margin: 20px 0 7px; }
+.studio-results caption span { color: var(--muted); font-size: 12px; margin-left: 9px; }
+.studio-results :is(th, td) { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
+.studio-results th:first-child { width: 31%; }
+.studio-results thead th { color: var(--cyan); }
+.studio-formulas { margin-top: 15px; }
+.studio-formulas summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--cyan); font-size: 14px; }
 @media (min-width: 701px) and (max-width: 1050px) {
   .startup-hero { min-height: clamp(620px, 76svh, 870px); }
   .startup-hero-image { width: 90%; object-position: 64% center; }
@@ -74,5 +94,6 @@
   .studio-viewport { min-height: min(355px, 91vw); }
   .studio-zone-panel { border-left: 0; border-top: 1px solid var(--line); }
   .studio-zone-panel ol { grid-template-columns: 1fr 1fr; }
+  .studio-finance-fields { grid-template-columns: 1fr; }
 }
 @media (max-width: 460px) { .studio-model-reading dl { grid-template-columns: 1fr; } }

@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { businessModels, modelFactIds, modelFacts, modelIds, type BusinessModel } from '@/content/startup';
 import { StartupFacility } from './startup-facility';
+import { StartupFinance } from './startup-finance';
+import type { ScenarioInputs } from '@/lib/startup-finance';
 
 export function StartupStudio() {
   const [model, setModel] = useState<BusinessModel>('refill');
+  const [inputs, setInputs] = useState<ScenarioInputs>({ Low: {}, Base: {}, High: {} });
   const selected = businessModels[model];
 
   return <div className="startup-studio">
@@ -25,5 +28,7 @@ export function StartupStudio() {
       </div>
     </section>
     <StartupFacility model={model} />
+    <StartupFinance unit={selected.unit} inputs={inputs} change={(scenario, field, value) =>
+      setInputs((current) => ({ ...current, [scenario]: { ...current[scenario], [field]: value } }))} />
   </div>;
 }
