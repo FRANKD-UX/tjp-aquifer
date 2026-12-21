@@ -1,5 +1,7 @@
 # M4 · Purification Explorer
 
+M4 is accepted for progression and published. The remaining independent 3D visual validation is deferred to M8.
+
 ## M4.0 — architecture and reference
 
 The accepted baseline is `b678a1054bf938c8c47f68dea7c998fbe42146e7`. The App Router exports static HTML with trailing slashes and the configured `/tjp-aquifer` prefix. Homepage editorial sections are server-rendered; the sticky cinematic stage is a separate client island using GSAP, React Three Fiber and existing photographic plates. The homepage gains one editorial link. Its stage, lighting, navigation and choreography are independent of this work.
