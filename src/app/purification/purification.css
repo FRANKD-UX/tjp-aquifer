@@ -60,6 +60,16 @@
 .purification-directory details { border-top: 1px solid var(--line); }
 .purification-directory summary { min-height: 54px; padding: 15px 0; cursor: pointer; color: var(--ice); font-weight: 700; }
 .purification-directory p { padding: 0 0 20px; }
+.ro-enquiry { max-width: 840px; margin-top: 26px; padding: clamp(16px, 3vw, 30px); border: 1px solid var(--line); background: #081423; }
+.ro-enquiry fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ro-enquiry-fields { display: grid; grid-template-columns: 1.25fr 1fr 1.1fr; gap: 15px; }
+.ro-enquiry label { display: grid; min-width: 0; gap: 7px; margin-bottom: 16px; color: var(--ice); font-size: 13px; font-weight: 750; }
+.ro-enquiry :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 44px; padding: 9px; border: 1px solid #526a80; color: var(--ice); background: #0c2032; font: inherit; font-weight: 500; }
+.ro-enquiry textarea { line-height: 1.55; resize: vertical; }
+.ro-enquiry textarea::placeholder { color: var(--muted); }
+.ro-enquiry-summary { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+.ro-enquiry-status { color: var(--cyan); font-size: 13px; margin: 12px 0 0; }
+.ro-enquiry-status:empty { margin: 0; }
 .purification-footer { padding-block: 30px 55px; }
 @media (max-width: 700px) {
   .purification-hero { min-height: 650px; }
@@ -68,6 +78,7 @@
   .purification-hero-copy { padding-bottom: 65px; }
   .purification-hero h1 { font-size: clamp(57px, 12.4vw, 86px); }
   .purification-stages, .purification-directory { grid-template-columns: 1fr; }
+  .ro-enquiry-fields { grid-template-columns: 1fr; gap: 0; }
   .purification-stages { gap: 0; }
 }
 @media (max-width: 850px) {

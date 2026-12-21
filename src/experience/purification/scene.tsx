@@ -12,12 +12,21 @@ import type { View } from './view';
 
 type Props = { selected: ComponentId; select: (id: ComponentId) => void; ready: () => void; fail: () => void; view: View };
 
+function settleControls(orbit: Orbit) {
+  const damping = orbit.enableDamping;
+  orbit.enableDamping = false;
+  orbit.update();
+  orbit.enableDamping = damping;
+}
+
 function Stage({ selected, select, ready, fail, view }: Props) {
-  const { gl, size, camera, invalidate } = useThree();
+  const getState = useThree((state) => state.get);
+  const { width, height } = useThree((state) => state.size);
   const drawn = useRef(false);
   const controls = useRef<Orbit>(null);
   const lastCommand = useRef(-1);
   useEffect(() => {
+    const { gl } = getState();
     const lost = (event: Event) => { event.preventDefault(); fail(); };
     gl.domElement.addEventListener('webglcontextlost', lost);
     gl.debug.onShaderError = fail;
@@ -25,14 +34,16 @@ function Stage({ selected, select, ready, fail, view }: Props) {
       gl.domElement.removeEventListener('webglcontextlost', lost);
       gl.debug.onShaderError = null;
     };
-  }, [gl, fail]);
+  }, [getState, fail]);
 
   useEffect(() => {
+    const { camera, invalidate } = getState();
     const orbit = controls.current;
     if (!orbit || !(camera instanceof PerspectiveCamera)) return;
-    const aspect = size.width / Math.max(size.height, 1);
+    const aspect = width / Math.max(height, 1);
     const target = [-.25, 1.55, .3] as const;
     const fit = Math.max(1, (view.separated ? 1.36 : 1.12) / aspect) * (view.separated ? 1.10 : 1);
+    settleControls(orbit);
     camera.zoom = 1;
     camera.position.set(target[0] + 3.9 * fit, target[1] + 2.6 * fit, target[2] + 11.8 * fit);
     camera.lookAt(...target);
@@ -41,20 +52,24 @@ function Stage({ selected, select, ready, fail, view }: Props) {
     orbit.update();
     orbit.saveState();
     invalidate();
-  }, [camera, size.width, size.height, view.separated, invalidate]);
+  }, [getState, width, height, view.separated]);
 
   useEffect(() => {
+    const { camera, invalidate } = getState();
     const orbit = controls.current;
     if (!orbit || !(camera instanceof PerspectiveCamera) || view.command.revision === lastCommand.current) return;
     lastCommand.current = view.command.revision;
-    if (view.command.action === 'reset') orbit.reset();
-    else {
+    if (view.command.action === 'reset') {
+      // OrbitControls keeps pending drag and pan damping even when its input is disabled.
+      settleControls(orbit);
+      orbit.reset();
+    } else {
       const factor = view.command.action === 'closer' ? 1.17 : 1 / 1.17;
       camera.zoom = Math.max(.68, Math.min(2.35, camera.zoom * factor));
       camera.updateProjectionMatrix();
     }
     invalidate();
-  }, [camera, invalidate, view.command]);
+  }, [getState, view.command]);
 
   useFrame(() => {
     if (drawn.current) return;

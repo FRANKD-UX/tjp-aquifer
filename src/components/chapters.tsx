@@ -32,8 +32,8 @@ export function Science() {
           <p className="eyebrow"><i /> WATER TECHNOLOGY</p>
           <h2 id="science-title">The science of<br /><em>better water.</em></h2>
           <p className="chapter-copy">There’s a system behind every step. Explore how equipment, processes and day-to-day needs shape a water treatment plan.</p>
-        <a className="text-link" href="#systems">Explore purification systems <Arrow /></a>
-        <a className="text-link" href={sitePath('/purification/')}>Open the interactive purification explorer <Arrow /></a>
+          <a className="text-link" href="#systems">Explore purification systems <Arrow /></a>
+          <a className="text-link" href={sitePath('/purification/')}>Open the interactive purification explorer <Arrow /></a>
         </div>
         <figure>
           <div className="editorial-image">

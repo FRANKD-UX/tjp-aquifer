@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Arrow, Mark } from '@/components/icons';
 import { PurificationExplorer } from '@/components/purification-explorer';
 import { ComponentFacts } from '@/components/purification-component';
+import { PurificationEnquiry } from '@/components/purification-enquiry';
 import { componentIds, components, faqs, stages } from '@/content/purification';
 import { asset, sitePath } from '@/lib/assets';
 import './purification.css';
@@ -55,7 +56,8 @@ export default function PurificationPage() {
       <section className="shell purification-section" id="consultation" aria-labelledby="consultation-title">
         <div className="chapter-rule"><span>04 / NEXT STEPS</span><span>WATER TREATMENT CONSULTATION</span></div>
         <h2 id="consultation-title">Start with your water.</h2>
-        <p className="purification-lead">A useful enquiry starts with the water source, location, intended use and the problem you need to solve.</p>
+        <p className="purification-lead">Prepare a short brief for a water treatment consultation. No business contact channel has been confirmed, so this page prepares a copyable summary in your browser only.</p>
+        <PurificationEnquiry />
       </section>
 
       <section className="shell purification-section" id="questions" aria-labelledby="questions-title">

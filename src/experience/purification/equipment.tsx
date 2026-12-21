@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
-import { MathUtils, Quaternion, Vector3, type Group } from 'three';
+import { Quaternion, Vector3, type Group } from 'three';
 import { components, type ComponentId } from '@/content/purification';
 import { pipeCurve, runs, type Point } from './layout';
 
