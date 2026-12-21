@@ -3,6 +3,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { componentIds, components, stages, streams, type ComponentId } from '@/content/purification';
 import type { CameraCommand, ViewMode } from '@/experience/purification/view';
+import { ComponentFacts } from './purification-component';
 
 const Scene = lazy(() => import('@/experience/purification/scene'));
 const modes = [['explore', 'Explore'], ['flow', 'Follow the Water'], ['exploded', 'Exploded View']] as const;
@@ -25,7 +26,9 @@ function Diagram({ selected }: { selected: ComponentId }) {
     <figcaption>Representative flow path</figcaption>
     <ol className="ro-diagram-line">
       {stages.slice(0, -1).map(({ component, name }, index) => <li key={component} data-selected={selected === component}
-        style={{ borderColor: index < 2 ? streams.feed.color : streams.treated.color }}>{name}</li>)}
+        style={{ borderColor: index < 2 ? streams.feed.color : streams.treated.color }}>
+        {name}{component === 'carbon' && <small>When needed</small>}
+      </li>)}
     </ol>
     <ul className="ro-diagram-outlets">
       <li data-selected={selected === 'product'} style={{ borderColor: streams.product.color }}>Permeate from both vessels → product outlet</li>
@@ -141,9 +144,10 @@ export function PurificationExplorer() {
       </div>}
       <label htmlFor="ro-component">Select a component</label>
       <select id="ro-component" value={selected} onChange={(event) => select(event.target.value as ComponentId)}>
-        {componentIds.map((id) => <option key={id} value={id}>{components[id][0]}</option>)}
+        {componentIds.map((id) => <option key={id} value={id}>{components[id].name}</option>)}
       </select>
-      <div aria-live="polite"><h3>{components[selected][0]}</h3><p>{components[selected][1]}</p></div>
+      <h3 aria-live="polite">{components[selected].name}</h3>
+      <ComponentFacts id={selected} />
     </aside>
   </div>;
 }

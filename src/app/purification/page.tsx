@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Arrow, Mark } from '@/components/icons';
 import { PurificationExplorer } from '@/components/purification-explorer';
+import { ComponentFacts } from '@/components/purification-component';
 import { componentIds, components, faqs, stages } from '@/content/purification';
 import { asset, sitePath } from '@/lib/assets';
 import './purification.css';
@@ -48,7 +49,7 @@ export default function PurificationPage() {
       <section className="shell purification-section" id="equipment" aria-labelledby="equipment-title">
         <div className="chapter-rule"><span>03 / THE EQUIPMENT</span><span>COMPONENT DIRECTORY</span></div>
         <h2 id="equipment-title">Every part has a role.</h2>
-        <div className="purification-directory">{componentIds.map((id) => <details key={id}><summary>{components[id][0]}</summary><p>{components[id][1]}</p></details>)}</div>
+        <div className="purification-directory">{componentIds.map((id) => <details key={id}><summary>{components[id].name}</summary><ComponentFacts id={id} /></details>)}</div>
       </section>
 
       <section className="shell purification-section" id="consultation" aria-labelledby="consultation-title">

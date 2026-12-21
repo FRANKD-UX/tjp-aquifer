@@ -187,7 +187,7 @@ function AssemblyPart({ id, selected, onSelect, separated, reduced, children }: 
     }}>
       {children}
       {separated && label && <Html position={label} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
-        <span className="ro-assembly-label">{components[id][0]}</span>
+        <span className="ro-assembly-label">{components[id].name}</span>
       </Html>}
     </group>
   </highlight.Provider>;
