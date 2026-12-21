@@ -25,8 +25,9 @@ export function refractPlate(texture: Texture, aspect: number, portrait: boolean
          ${liquid ? `
            // A broad transmitted source behind the bottle complements the dark set plate.
            // Retain the refracted plate's detail instead of grading the liquid to a flat colour.
-           vec3 throughSet = mix(backdrop * vec3(.91,.98,1.02), vec3(.16,.25,.32), .48);
-           return mix(vec4(throughSet, .87), captured, coverage);` : `
+           vec3 softenedPlate = backdrop / (1.0 + max(backdrop.r, max(backdrop.g, backdrop.b)) * .48);
+           vec3 throughSet = mix(softenedPlate * vec3(.94,1.0,1.02), vec3(.27,.37,.46), .62);
+           return mix(vec4(throughSet, .92), captured, coverage);` : `
            return mix(vec4(backdrop * .96, .34), captured, coverage);`}`,
       )).replace('#include <opaque_fragment>', ShaderChunk.opaque_fragment.replace(
         'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
@@ -46,8 +47,8 @@ export function refractPlate(texture: Texture, aspect: number, portrait: boolean
            float fillStrip = 1.0 - smoothstep(.018, .085, abs(reflected.x + .69));
            fillStrip *= smoothstep(.28, .68, reflected.z) * (1.0 - smoothstep(.42, .85, abs(reflected.y)));
            outgoingLight += vec3(.20, .39, .50) * keyStrip + vec3(.15, .23, .30) * fillStrip;
-           outgoingLight += vec3(.13, .20, .25) * frontalFill + vec3(.06, .16, .22) * grazing;
-           float opacity = max(diffuseColor.a, .40 + .26 * grazing + .16 * max(keyStrip, fillStrip));
+           outgoingLight += vec3(.16, .23, .29) * frontalFill + vec3(.075, .17, .23) * grazing;
+           float opacity = max(diffuseColor.a, .45 + .24 * grazing + .16 * max(keyStrip, fillStrip));
            gl_FragColor = vec4(outgoingLight, opacity);`}`,
       ));
   };

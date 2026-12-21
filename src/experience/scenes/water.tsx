@@ -1,13 +1,14 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { PlaneGeometry, ShaderMaterial } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { waterShader } from '../shaders/water';
+import { framing, type Motion } from '../animation/motion';
 
-export function Water({ compact, moving }: { compact: boolean; moving: boolean }) {
+export function Water({ compact, moving, motion }: { compact: boolean; moving: boolean; motion: RefObject<Motion> }) {
   const instance = useRef<Reflector>(null);
   const reflector = useMemo(() => {
-    const segments = compact ? 40 : 72;
+    const segments = compact ? 32 : 56;
     const plane = new Reflector(new PlaneGeometry(18, 14, segments, segments), {
       textureWidth: compact ? 192 : 384, textureHeight: compact ? 128 : 256,
       multisample: 0, clipBias: 0.005, shader: waterShader,
@@ -23,9 +24,13 @@ export function Water({ compact, moving }: { compact: boolean; moving: boolean }
   }, [compact]);
 
   useEffect(() => () => { reflector.geometry.dispose(); reflector.dispose(); }, [reflector]);
-  useFrame((_, delta) => {
-    const material = instance.current?.material;
-    if (moving && material instanceof ShaderMaterial) material.uniforms.uTime.value += Math.min(delta, 0.05);
+  useFrame(({ size, camera }, delta) => {
+    const mesh = instance.current;
+    if (!mesh || !(mesh.material instanceof ShaderMaterial)) return;
+    const dive = framing(motion.current.story, size.width <= 700).dive;
+    mesh.visible = dive < .89 && camera.position.y > mesh.position.y;
+    mesh.material.uniforms.uDive.value = dive;
+    if (moving) mesh.material.uniforms.uTime.value += Math.min(delta, .05);
   });
 
   return <primitive ref={instance} object={reflector} />;

@@ -1,7 +1,7 @@
 'use client';
 
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { PhotographicStage } from './photographic-stage';
+import { PhotographicStage, WaterPassage } from './photographic-stage';
 import type { Motion } from '@/experience/animation/motion';
 import { asset } from '@/lib/assets';
 import type { CSSProperties } from 'react';
@@ -104,13 +104,14 @@ export function Experience({ children }: { children: ReactNode }) {
     '--static-depth-small': `url('${asset('hero/water-surface-small.webp')}')`,
     '--static-detail': `url('${asset('hero/hero-bottle.webp')}')`,
   } as CSSProperties}>
-    <div className="stage" ref={stage} aria-hidden="true" data-moving={moving} data-renderer={reduced ? 'fallback' : graphics}>
+    <div className="stage" ref={stage} aria-hidden="true" data-moving={moving && active} data-reduced={reduced || undefined} data-renderer={reduced ? 'fallback' : graphics}>
       <PhotographicStage />
       {showCanvas && <div className="gpu-stage">
         <GraphicsBoundary onFailure={onFailure}><Suspense fallback={null}>
-          <Scene compact={compact} moving={moving && active} motion={motion} onReady={onReady} onFailure={onFailure} />
+          <Scene compact={compact} moving={moving && active} motion={motion} stage={stage} onReady={onReady} onFailure={onFailure} />
         </Suspense></GraphicsBoundary>
       </div>}
+      <WaterPassage />
     </div>
     {children}
     <button className="motion-control" type="button" disabled={reduced !== false} onClick={() => setPaused(!paused)}>

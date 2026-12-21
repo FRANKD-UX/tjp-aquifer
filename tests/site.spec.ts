@@ -48,7 +48,7 @@ test('follows the scroll timeline and freezes it on pause in the photographic fa
   await expect(stage).toHaveAttribute('data-renderer', 'fallback');
   await page.getByRole('link', { name: 'Explore the Experience' }).click();
   const cssVar = (name: string) => stage.evaluate((element, key) => getComputedStyle(element).getPropertyValue(key).trim(), name);
-  await expect.poll(async () => Number(await cssVar('--zoom'))).toBeGreaterThan(1.8);
+  await expect.poll(async () => Number(await cssVar('--zoom'))).toBeGreaterThan(1.1);
   await page.getByRole('button', { name: 'Pause motion' }).click();
   await expect(page.getByRole('button', { name: 'Resume motion' })).toBeVisible();
   await page.getByRole('link', { name: 'Beneath the surface' }).click();
@@ -63,6 +63,45 @@ test('reduced motion skips 3D and retains the full story', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Motion reduced' })).toBeDisabled();
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Purity begins beneath the surface.' })).toBeInViewport();
+});
+
+test('the water crest conceals the photographic product from the bottom and retraces its path', async ({ page }) => {
+  await page.setViewportSize({ width: 1152, height: 720 });
+  await page.addInitScript(() => Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null }));
+  await page.goto('./');
+  await expect(page.locator('.stage')).toHaveAttribute('data-renderer', 'fallback');
+
+  async function seek(fraction: number) {
+    await page.evaluate((t) => {
+      const details = document.getElementById('details')!.offsetTop;
+      const depth = document.getElementById('depth')!.offsetTop;
+      window.scrollTo(0, details + (depth - details) * t);
+    }, fraction);
+    await expect.poll(() => page.evaluate(() => {
+      const details = document.getElementById('details')!.offsetTop;
+      const depth = document.getElementById('depth')!.offsetTop;
+      return (scrollY - details) / (depth - details);
+    })).toBeCloseTo(fraction, 2);
+    // ScrollTrigger commits the new position on the next frame.
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    return page.locator('.water-volume').evaluate((volume) => {
+      const marker = document.querySelector('.stage-framing')!.getBoundingClientRect();
+      const passage = volume.parentElement!;
+      passage.style.pointerEvents = 'auto';
+      const covered = [marker.left, marker.left].map((x, i) =>
+        document.elementsFromPoint(x, innerHeight * (i === 0 ? .14 : .78)).some((node) => volume.contains(node)));
+      passage.style.pointerEvents = '';
+      return { covered, top: volume.getBoundingClientRect().top };
+    });
+  }
+
+  expect((await seek(0)).covered).toEqual([false, false]);
+  const intermediate = await seek(.5);
+  expect(intermediate.covered).toEqual([false, true]);
+  await expect(page.locator('.hero-bottle')).toHaveCSS('opacity', '1');
+  expect((await seek(1)).covered).toEqual([true, true]);
+  expect(await seek(.5)).toEqual(intermediate);
+  expect((await seek(0)).covered).toEqual([false, false]);
 });
 
 test('missing hero asset leaves the opening usable', async ({ page }) => {

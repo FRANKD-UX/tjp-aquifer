@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import { InstancedMesh, Object3D, SRGBColorSpace, Vector2, Vector3, type Texture } from 'three';
 import { asset } from '@/lib/assets';
-import { ease, type Motion } from '../animation/motion';
+import { framing, type Motion } from '../animation/motion';
 import { bottleGeometry, bottleSurface } from './bottle-geometry';
 import { refractPlate } from './optical-material';
 
@@ -28,9 +28,9 @@ function BottleOptics({ compact, motion }: BottleProps) {
   useEffect(() => () => plate.dispose(), [plate]);
   useEffect(() => () => { shell.dispose(); water.dispose(); }, [shell, water]);
   const zoom = useRef({ value: 1 });
-  useFrame(() => { zoom.current.value = 1 + .19 * ease(.2, 1, motion.current.story); });
   const aspect = width / Math.max(1, height);
   const portrait = width <= 700;
+  useFrame(() => { zoom.current.value = 1 + .32 * (framing(motion.current.story, portrait).zoom - 1); });
 
   // Resize changes the UV crop; remount only the materials so their uniform values are refreshed.
   const crop = `${width}-${height}`;

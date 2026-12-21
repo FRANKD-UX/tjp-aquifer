@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { clamp, ease, type Motion } from './motion';
+import { clamp, framing, type Motion } from './motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,10 +25,12 @@ export function choreograph(root: HTMLElement, stage: HTMLElement, motion: Motio
     const look = clamp(y / first);
     const dive = clamp((y - first) / (second - first));
     motion.story = look + dive;
-    const zoom = ease(0.2, 1, look);
-    stage.style.setProperty('--zoom', String(1 + zoom * 0.95));
-    stage.style.setProperty('--lift', `${zoom * 16}%`);
-    stage.style.setProperty('--dive', String(ease(0.2, 1, dive)));
+    const shot = framing(motion.story, stage.clientWidth <= 700);
+    stage.style.setProperty('--zoom', String(shot.zoom));
+    stage.style.setProperty('--look', String(shot.close));
+    stage.style.setProperty('--dive', String(shot.dive));
+    stage.style.setProperty('--seat-shift', `${shot.seatShift * stage.clientHeight}px`);
+    stage.style.setProperty('--waterline', `${shot.waterline * 100}%`);
   };
 
   const trigger = ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom top', onUpdate: render, onRefresh: render });

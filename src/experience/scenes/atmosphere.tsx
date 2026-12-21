@@ -31,7 +31,7 @@ const fragment = /* glsl */`
 
 export function Atmosphere({ compact, moving, motion }: { compact: boolean; moving: boolean; motion: RefObject<Motion> }) {
   const material = useRef<ShaderMaterial>(null);
-  const count = compact ? 48 : 132;
+  const count = compact ? 39 : 84;
   const positions = useMemo(() => new Float32Array(Array.from({ length: count * 3 }, (_, i) =>
     ((Math.sin(i * 998.274 + 45.54) * 4328.82) % 1 + 1) % 1 * 10 - 5)), [count]);
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uDive: { value: 0 } }), []);

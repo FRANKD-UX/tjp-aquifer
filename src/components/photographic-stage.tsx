@@ -22,10 +22,7 @@ export function PhotographicStage() {
     });
   }, []);
 
-  return <div ref={stage} className="photographic-stage" aria-hidden="true">
-    {layers.map(([name, width, height, smaller]) => <div className="layer" key={name}>
-      {name === 'hero-bottle' && <><div className="bottle-contact" /><span className="stage-word">DROP</span></>}
-      <img className={`plate ${name}`}
+  const plate = ([name, width, height, smaller]: Layer) => <img key={name} className={`plate ${name}`}
       src={heroAsset(optimizedPlates.has(name) ? `${name}-small` : name)}
       srcSet={smaller ? `${heroAsset(`${name}-small`)} ${smaller}w, ${heroAsset(name)} ${width}w` : undefined}
       sizes={smaller ? `(max-width: 700px) ${Math.floor(smaller / 2)}px, ${width}px` : undefined}
@@ -33,12 +30,31 @@ export function PhotographicStage() {
       loading={name === 'hero-splash' || name === 'hero-droplets' ? 'lazy' : 'eager'}
       fetchPriority={name === 'hero-bottle' ? 'high' : undefined} decoding="async"
       onLoad={(event) => { event.currentTarget.hidden = false; }}
-      onError={(event) => { event.currentTarget.hidden = true; }} /></div>)}
-    <img className="plate dive-plate" src={heroAsset('water-surface')} width={1774} height={887}
-      srcSet={`${heroAsset('water-surface-small')} 830w, ${heroAsset('water-surface')} 1774w`}
-      sizes="(max-width: 700px) 275px, 1774px"
-      alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
-    <div className="depth-light" />
+      onError={(event) => { event.currentTarget.hidden = true; }} />;
+
+  return <div ref={stage} className="photographic-stage" aria-hidden="true">
+    {plate(layers[0])}
+    <span className="stage-word">DROP</span>
+    <div className="stage-framing" />
+    <div className="product-set">
+      {layers.slice(1, 4).map(plate)}
+      <div className="rock-light" />
+      <div className="bottle-contact" />
+      {layers.slice(4).map(plate)}
+    </div>
     <div className="stage-vignette" />
+  </div>;
+}
+
+export function WaterPassage() {
+  return <div className="water-passage">
+    <div className="water-volume">
+      <img className="plate dive-plate" src={heroAsset('water-surface')} width={1774} height={887}
+        srcSet={`${heroAsset('water-surface-small')} 830w, ${heroAsset('water-surface')} 1774w`}
+        sizes="(max-width: 700px) 275px, 1774px" alt="" loading="lazy" decoding="async"
+        onError={(event) => { event.currentTarget.hidden = true; }} />
+      <div className="depth-light" />
+      <div className="depth-motes" />
+    </div>
   </div>;
 }
