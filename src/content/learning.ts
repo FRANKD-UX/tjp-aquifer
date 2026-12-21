@@ -98,3 +98,13 @@ export const articles = [
 export function readingTime(article: Article) {
   return Math.max(1, Math.ceil([article.summary, ...article.sections.map(({ text }) => text)].join(' ').trim().split(/\s+/).length / 180));
 }
+
+export const articleJourneys: Record<(typeof articles)[number]['slug'], { path: `/${string}`; label: string; description: string }> = {
+  'water-sources-and-quality': { path: '/startup/#startup-readiness', label: 'Check source and testing readiness', description: 'Turn those sampling and source questions into a planning checklist.' },
+  'filtration-and-pretreatment': { path: '/purification/#explorer', label: 'Find the pretreatment components', description: 'Locate activated carbon and the sediment cartridge in the two-vessel example.' },
+  'reverse-osmosis-two-streams': { path: '/purification/#explorer', label: 'Follow the two streams in the explorer', description: 'Choose Follow the Water and compare the product and concentrate paths.' },
+  'choosing-a-water-business': { path: '/startup/#startup-model', label: 'Compare operating models in the Startup Studio', description: 'Change the business model and watch its facility and process change with it.' },
+  'water-business-break-even': { path: '/startup/#startup-finance', label: 'Try the ZAR financial calculator', description: 'Enter your own sale unit, costs and volumes, then compare low, base and high scenarios.' },
+  'conservation-and-wastewater': { path: '/purification/#treatment', label: 'Trace where the water leaves the skid', description: 'Use the treatment stages to distinguish the final product from concentrate.' },
+  'packaging-and-recovery': { path: '/water/#bottle-study', label: 'Inspect the exhibition bottle', description: 'Look at the body and cap as separate parts. The illustration does not specify a material or pack size.' },
+};

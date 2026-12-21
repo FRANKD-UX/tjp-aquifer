@@ -45,6 +45,7 @@ export default function PurificationPage() {
         <div className="chapter-rule"><span>02 / THE PROCESS</span><span>FROM FEED TO SEPARATION</span></div>
         <h2 id="treatment-title">Follow the water.</h2>
         <ol className="purification-stages">{stages.map((stage) => <li key={stage.name}><h3>{stage.name}</h3><p>{stage.description}</p></li>)}</ol>
+        <a className="text-link" href={sitePath('/learning/reverse-osmosis-two-streams/')}>Read why reverse osmosis makes two streams <Arrow /></a>
       </section>
 
       <section className="shell purification-section" id="equipment" aria-labelledby="equipment-title">

@@ -25,6 +25,7 @@ export function Solutions() {
           <p>{item.body}</p>
           {item.id === 'water' && <a href={sitePath('/water/')} className="text-link">Explore water products and supply <Arrow /></a>}
           {item.id === 'startup' && <a href={sitePath('/startup/')} className="text-link">Open the Water Business Startup Studio <Arrow /></a>}
+          {item.id === 'learning' && <a href={sitePath('/learning/')} className="text-link">Open the Learning Hub <Arrow /></a>}
         </div>
       </article>)}
     </div>
@@ -36,7 +37,8 @@ export function Footer() {
     <div className="shell">
       <div className="chapter-rule"><span>TJP AQUIFER</span><span>THE FLUID EXPERIENCE</span></div>
       <div className="footer-layout">
-        <div id="about" tabIndex={-1}><h2>About the experience</h2><p>A cinematic introduction to TJP Aquifer and the possibilities of water. Product and system imagery is illustrative.</p></div>
+        <div id="about" tabIndex={-1}><h2>About the experience</h2><p>A cinematic introduction to TJP Aquifer and the possibilities of water. Product and system imagery is illustrative.</p>
+          <a className="text-link" href={sitePath('/about/')}>Meet the people behind the water <Arrow /></a></div>
         <div id="contact" tabIndex={-1}><h2>Contact</h2>{company.contactHref
           ? <a className="text-link" href={company.contactHref}>Contact TJP Aquifer <Arrow /></a>
           : <p>Contact details will be added once confirmed.</p>}</div>

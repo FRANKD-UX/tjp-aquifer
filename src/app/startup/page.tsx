@@ -66,6 +66,7 @@ export default function StartupPage() {
         <a className="text-link" href={sitePath('/purification/')}>Purification &amp; equipment <Arrow /></a>
         <a className="text-link" href={sitePath('/purification/#consultation')}>Prepare a treatment enquiry <Arrow /></a>
         <a className="text-link" href={sitePath('/water/#supply-enquiry')}>Prepare a water supply enquiry <Arrow /></a>
+        <a className="text-link" href={sitePath('/learning/water-business-break-even/')}>Read the break-even guide <Arrow /></a>
         <a className="text-link" href={sitePath('/')}>Back to The Fluid Experience <Arrow /></a>
       </nav>
     </footer>
