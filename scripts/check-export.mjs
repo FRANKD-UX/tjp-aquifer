@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const references = new Set();
 let anchorCount = 0;
-const routes = ['/', '/purification/', '/water/', '/startup/', '/about/'];
+const routes = ['/', '/purification/', '/water/', '/startup/', '/about/', '/learning/'];
 for (const route of routes) {
   const html = await readFile(`out${route}index.html`, 'utf8');
   const tags = html.replace(/<link[^>]+rel="preconnect"[^>]*>/g, '');
