@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Arrow, Mark } from '@/components/icons';
+import { StartupStudio } from '@/components/startup-studio';
 import { startupSources } from '@/content/startup';
 import { waterSource } from '@/content/water';
 import { asset, sitePath } from '@/lib/assets';
@@ -44,7 +45,8 @@ export default function StartupPage() {
       <section id="studio" className="shell startup-section" aria-labelledby="studio-title">
         <div className="chapter-rule"><span>01 / THE STUDIO</span><span>MODEL · FACILITY · FINANCES · READINESS</span></div>
         <h2 id="studio-title">Plan the operation.</h2>
-        <p className="startup-lead">Start with one model: a refill station, bottled water production, distribution or custom-branded bottled water.</p>
+        <p className="startup-lead">Start with a business model. Each example shows a different way to serve customers, with its own operating needs and trade-offs.</p>
+        <StartupStudio />
       </section>
 
       <section id="startup-sources" className="shell startup-section" aria-labelledby="startup-sources-title">
