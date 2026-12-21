@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { businessModels, modelFactIds, modelFacts, modelIds, type BusinessModel } from '@/content/startup';
+import { StartupFacility } from './startup-facility';
 
 export function StartupStudio() {
   const [model, setModel] = useState<BusinessModel>('refill');
@@ -23,5 +24,6 @@ export function StartupStudio() {
         <dl>{modelFactIds.map((fact) => <div key={fact}><dt>{modelFacts[fact]}</dt><dd>{selected[fact]}</dd></div>)}</dl>
       </div>
     </section>
+    <StartupFacility model={model} />
   </div>;
 }
